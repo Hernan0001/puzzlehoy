@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>PuzzleHoy — los puzzles de cada día</title>
+    <meta
+      name="description"
+      content="Tres puzzles distintos cada día, los mismos para todo el mundo. Se arman en tu navegador, sin cuentas y sin anuncios."
+    />
+    <meta name="theme-color" content="#efe6d6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="PuzzleHoy" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <script>
+      ;(function () {
+        var lang = 'es'
+        try {
+          var saved = localStorage.getItem('stagewise.lang')
+          if (saved === 'es' || saved === 'en') lang = saved
+          else if ((navigator.language || '').toLowerCase().indexOf('en') === 0) lang = 'en'
+        } catch (e) {}
+        document.documentElement.lang = lang
+      })()
+    </script>
+    <script type="module" crossorigin src="./assets/index-B0rKYNdT.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Ca4MB9YA.css">
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript>
+      <p>PuzzleHoy necesita JavaScript para armar los puzzles del día.</p>
+      <p>PuzzleHoy needs JavaScript to build the daily puzzles.</p>
+    </noscript>
+    <script
+      data-goatcounter="https://puzzlehoy.goatcounter.com/count"
+      async
+      src="https://gc.zgo.at/count.js"
+    ></script>
+  </body>
+</html>
