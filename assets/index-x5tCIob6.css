@@ -16,3 +16,12 @@
 .chip{font-size:clamp(.62rem,calc(6.2rem / var(--n, 6)),1.15rem)}
 @supports (width:1cqi){.chip{font-size:clamp(.68rem,calc(42cqi / var(--n, 6)),1.35rem)}}
 @media (max-width:380px){.level-name{font-size:.72rem}.level-size{font-size:.64rem}}
+
+.num-board{grid-template-columns:repeat(var(--n,6),1fr)}
+.queens-board{grid-template-columns:repeat(var(--n,7),1fr)}
+.num-cell,.q-cell{min-height:0}
+.num-cell{font-size:clamp(.72rem,calc(7.4rem / var(--n,6)),1.35rem)}
+.pad{grid-template-columns:repeat(var(--digits,6),1fr)}
+.pad.pad-8{grid-template-columns:repeat(4,1fr)}
+.pad.pad-9{grid-template-columns:repeat(3,1fr)}
+.patio-7{border-style:solid;border-width:3px;border-radius:10px}
