@@ -11,6 +11,7 @@ function dates(count) {
 
 const list = dates(days);
 let failed = 0;
+for (const language of ["es", "en"]) {
 for (const level of SOPA_LEVELS) {
   const times = [];
   let backward = 0;
@@ -18,7 +19,13 @@ for (const level of SOPA_LEVELS) {
   for (const date of list) {
     const started = performance.now();
     try {
-      const board = generateSopa(date, level.id);
+      const board = generateSopa(date, level.id, language);
+      if (language === "en" && board.letters.some((letter) => !/^[A-Z]$/.test(letter))) {
+        failed++;
+        levelFailed++;
+        console.error("ASCII", level.id, date);
+        continue;
+      }
       times.push(performance.now() - started);
       const check = auditSopa(board, level.id);
       if (!check.ok) {
@@ -49,6 +56,7 @@ for (const level of SOPA_LEVELS) {
   const pick = (p) => sorted[Math.min(sorted.length - 1, Math.floor(p * (sorted.length - 1)))];
   console.log(
     JSON.stringify({
+      lang: language,
       level: level.id,
       size: level.size,
       words: level.words,
@@ -61,5 +69,6 @@ for (const level of SOPA_LEVELS) {
       },
     }),
   );
+}
 }
 if (failed) process.exit(1);

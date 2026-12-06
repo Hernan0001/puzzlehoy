@@ -232,8 +232,9 @@ function track(path) {
 
 function addCard(date) {
   const list = document.querySelector("#home-list");
-  if (!list || list.querySelector('[data-puzzle="sopa"]')) return;
-  const stats = loadStats("sopa");
+  if (!list) return;
+  list.querySelector('[data-puzzle="sopa"]')?.remove();
+  const stats = loadStats(lang() === "en" ? "sopa.en" : "sopa");
   const solved = !!stats.solves[date];
   const streak = streakCount(stats, date);
   const card = document.createElement("a");

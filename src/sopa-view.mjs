@@ -109,8 +109,21 @@ export const SOPA_COPY = {
 };
 
 const LEVEL_KEY = "stagewise.sopa.level";
-const LEVEL_STATS_KEY = "stagewise.stats.sopa.levels.v1";
-const PROGRESS_KEY = "stagewise.progress.sopa.v2";
+
+function storageKeys(language) {
+  if (language === "en") {
+    return {
+      progress: "stagewise.progress.sopa.en.v2",
+      levels: "stagewise.stats.sopa.en.levels.v1",
+      day: "sopa.en",
+    };
+  }
+  return {
+    progress: "stagewise.progress.sopa.v2",
+    levels: "stagewise.stats.sopa.levels.v1",
+    day: "sopa",
+  };
+}
 const MARKS = ["#146b45", "#8d3b24", "#2c3d55", "#6b4c8a", "#0f6e78", "#8a5a14", "#3e6b32", "#8a3a58", "#3d4e8a", "#6e4a2c"];
 
 function snapLine(size, start, end) {
@@ -247,8 +260,9 @@ export function mountSopa(root, date, api) {
   const sideShare = root.querySelector(".side-share");
 
   let level = api.readLevel(LEVEL_KEY);
-  let levelStats = api.readLevelStats(LEVEL_STATS_KEY);
-  let dayStats = api.loadStats("sopa");
+  let boardLang = api.getLang() === "en" ? "en" : "es";
+  let levelStats = api.readLevelStats(storageKeys(boardLang).levels);
+  let dayStats = api.loadStats(storageKeys(boardLang).day);
   let progress = readProgress();
   let board = null;
   let found = new Set();
@@ -289,7 +303,7 @@ export function mountSopa(root, date, api) {
   cellsEl.addEventListener("keydown", onKeyDown);
 
   function readProgress() {
-    const saved = api.read(PROGRESS_KEY);
+    const saved = api.read(storageKeys(boardLang).progress);
     const empty = { basic: null, intermediate: null, advanced: null };
     if (!saved || saved.date !== date || !saved.levels) return empty;
     for (const id of Object.keys(empty)) {
@@ -325,7 +339,7 @@ export function mountSopa(root, date, api) {
       started,
     };
     try {
-      localStorage.setItem(PROGRESS_KEY, JSON.stringify({ date, levels: progress }));
+      localStorage.setItem(storageKeys(boardLang).progress, JSON.stringify({ date, levels: progress }));
     } catch {
       /* The puzzle still plays if storage is blocked. */
     }
@@ -416,14 +430,14 @@ export function mountSopa(root, date, api) {
     const ms = now();
     levelStats[level] = api.record(levelStats[level], date, ms, moves);
     try {
-      localStorage.setItem(LEVEL_STATS_KEY, JSON.stringify(levelStats));
+      localStorage.setItem(storageKeys(boardLang).levels, JSON.stringify(levelStats));
     } catch {
       /* Stats stay on screen for this visit. */
     }
     const already = !!dayStats.solves[date];
     dayStats = api.record(dayStats, date, ms, moves);
     if (!already) {
-      api.saveStats("sopa", dayStats);
+      api.saveStats(storageKeys(boardLang).day, dayStats);
       api.track("solve-sopa");
     }
     note = "";
@@ -568,7 +582,7 @@ export function mountSopa(root, date, api) {
 
   function loadLevel() {
     try {
-      board = generateSopa(date, level);
+      board = generateSopa(date, level, boardLang);
       errorEl.hidden = true;
       readyEl.hidden = false;
     } catch {
@@ -621,10 +635,11 @@ export function mountSopa(root, date, api) {
       cells.push(button);
       cellsEl.append(button);
     }
+    wordsEl.lang = boardLang;
     wordsEl.replaceChildren();
     board.words.forEach((word) => {
       const item = document.createElement("li");
-      item.lang = "es";
+      item.lang = boardLang;
       item.textContent = word.text;
       wordsEl.append(item);
     });
@@ -821,7 +836,18 @@ export function mountSopa(root, date, api) {
 
   return {
     refresh() {
-      dayStats = api.loadStats("sopa");
+      const next = api.getLang() === "en" ? "en" : "es";
+      if (next !== boardLang) {
+        stopClock();
+        saveProgress();
+        boardLang = next;
+        progress = readProgress();
+        levelStats = api.readLevelStats(storageKeys(boardLang).levels);
+        dayStats = api.loadStats(storageKeys(boardLang).day);
+        loadLevel();
+        return;
+      }
+      dayStats = api.loadStats(storageKeys(boardLang).day);
       paint();
     },
     setActive(on) {

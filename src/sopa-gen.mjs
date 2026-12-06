@@ -57,6 +57,7 @@ const BACKWARD = [
 const ALL_DIRS = FORWARD.concat(BACKWARD);
 
 const BAG = "EEEEEEEEEEEEAAAAAAAAAAAAOOOOOOOOIIIIIIIINNNNNNRRRRRRSSSSSSLLLLLDDDDDCCCCCTTTTTUUUUUMMMMPPPPBBBBGGGVVVYYQHFJZXKWNÑ";
+const BAG_EN = "EEEEEEEEEEEEAAAAAAAAAAAAOOOOOOOOIIIIIIIINNNNNNRRRRRRSSSSSSLLLLLDDDDDCCCCCTTTTTUUUUUMMMMPPPPBBBBGGGVVVYYQHFJZXKW";
 
 const RAW = `
 agua amor arroz barco beso bici boca bosque cama casa cine copa foca gema isla
@@ -80,6 +81,39 @@ viaje regalo globo pelota cuerda pintura blanco negro amarillo morado azulejo
 escuela maestro alumna pizarrón cometa burbuja verdura ensalada palmera cabaña
 araña España nuera nieto nieta sobrino sobrina muñeco señal campaña otoñal
 pañuelo jardines farola faroles farolero
+`;
+
+const ENGLISH_RAW = `
+apple bread butter cereal cheese cherry cookie cream grape honey lemon mango
+melon olive onion pasta peach pear pizza potato salad soup sugar tomato yogurt
+banana orange carrot celery flour berry waffle noodle pickle radish walnut
+almond pancake cocoa beans corn peas plum raisin squash turnip cabbage lettuce
+spinach muffin pretzel popcorn pudding vanilla coconut apricot pumpkin oatmeal
+biscuit cracker ketchup mustard avocado broccoli cucumber blueberry pepper
+garlic ginger basil thyme rosemary bagel toast syrup jelly milk juice donut
+brownie cupcake granola omelet sausage bacon rice
+mother father parent sister brother uncle aunt cousin grandma grandpa family
+child daughter nephew niece baby infant toddler sibling husband wife spouse
+household nanny relative newborn
+bird duck fish frog horse lion mouse rabbit sheep tiger turtle whale zebra
+bear camel deer eagle goat goose hawk lamb otter panda puppy robin snail snake
+swan turkey wolf chicken donkey monkey pigeon beaver falcon lizard parrot
+penguin sparrow dolphin giraffe hamster kitten lobster oyster salmon buffalo
+seagull goldfish ladybug butterfly elephant kangaroo hedgehog squirrel raccoon
+pony foal calf bunny hippo rhino moose bison toad cricket
+house room door window table chair lamp sofa shelf clock mirror pillow blanket
+curtain kitchen broom towel plate spoon fork bowl oven sink couch closet porch
+attic stairs carpet candle basket drawer fridge pantry kettle napkin teapot
+saucer bedroom bathroom hallway cupboard mailbox cushion quilt sheet hanger
+sponge bucket vacuum dryer washer iron apron blender toaster mixer fence gate
+yard lawn patio garage
+river lake ocean beach forest mountain cloud rain snow wind tree flower grass
+leaf stone field valley meadow island desert canyon jungle spring summer autumn
+winter morning branch pebble stream rainbow sunrise sunset thunder breeze frost
+shore coast cliff ridge marsh swamp pond creek brook wave tide sand dune rock
+moss fern pine oak elm birch maple willow cedar spruce acorn clover daisy tulip
+violet orchid cactus petal root trunk bark twig seed soil puddle shower storm
+hail mist hill peak cave reef gulf cove inlet harbor weather season blossom
 `;
 
 const STRIP = {
@@ -117,14 +151,14 @@ function titleWord(text) {
   return lower.charAt(0).toLocaleUpperCase("es") + lower.slice(1);
 }
 
-function buildPool() {
+function buildPool(raw, pattern) {
   const seen = new Set();
   const words = [];
-  for (const token of RAW.split(/\s+/)) {
+  for (const token of raw.split(/\s+/)) {
     if (!token) continue;
     const text = titleWord(token);
     const plain = plainWord(text);
-    if (!/^[A-ZÑ]+$/.test(plain)) throw new Error(`Sopa word has a letter the grid cannot show: ${token}`);
+    if (!pattern.test(plain)) throw new Error(`Sopa word has a letter the grid cannot show: ${token}`);
     if (plain.length < 4 || plain.length > 9) continue;
     if (plain === [...plain].reverse().join("")) continue;
     if (seen.has(plain)) continue;
@@ -134,7 +168,9 @@ function buildPool() {
   return words;
 }
 
-const WORDS = buildPool();
+const WORDS = buildPool(RAW, /^[A-ZÑ]+$/);
+const ENGLISH = buildPool(ENGLISH_RAW, /^[A-Z]+$/);
+if (ENGLISH.length < 220) throw new Error(`English word pool is short: ${ENGLISH.length}`);
 
 const daily = new Map();
 
@@ -171,8 +207,8 @@ function overlaps(a, b) {
   return a.includes(b) || b.includes(a);
 }
 
-function pickWords(level, rand) {
-  const pool = WORDS.slice();
+function pickWords(poolSource, level, rand) {
+  const pool = poolSource.slice();
   shuffle(pool, rand);
   const picked = [];
   const take = (word) => {
@@ -271,12 +307,12 @@ function createsExtra(letters, size, words, cell) {
   return false;
 }
 
-function letterOrder(rand) {
-  const bag = BAG.split("");
-  shuffle(bag, rand);
+function letterOrder(rand, bag) {
+  const letters = bag.split("");
+  shuffle(letters, rand);
   const order = [];
   const seen = new Set();
-  for (const ch of bag) {
+  for (const ch of letters) {
     if (seen.has(ch)) continue;
     seen.add(ch);
     order.push(ch);
@@ -284,10 +320,10 @@ function letterOrder(rand) {
   return order;
 }
 
-function fill(letters, size, words, rand) {
+function fill(letters, size, words, rand, bag) {
   const empties = [];
   for (let i = 0; i < letters.length; i++) if (!letters[i]) empties.push(i);
-  const orders = empties.map(() => letterOrder(rand));
+  const orders = empties.map(() => letterOrder(rand, bag));
   let nodes = 0;
   const rec = (index) => {
     if (index === empties.length) return true;
@@ -307,7 +343,7 @@ function isBackward(dr, dc) {
   return dr < 0 || (dr === 0 && dc < 0);
 }
 
-function place(words, level, rand) {
+function place(words, level, rand, bag) {
   const size = level.size;
   const grid = Array(size * size).fill("");
   const dirs = level.backward ? FORWARD.concat(BACKWARD) : FORWARD.slice();
@@ -346,18 +382,18 @@ function place(words, level, rand) {
   for (const word of words) {
     if (countWord(grid, size, word.plain) !== 1) return null;
   }
-  if (!fill(grid, size, words, rand)) return null;
+  if (!fill(grid, size, words, rand, bag)) return null;
   for (const word of words) {
     if (countWord(grid, size, word.plain) !== 1) return null;
   }
   return { letters: grid, paths, steps };
 }
 
-function tryOnce(level, rand) {
-  const words = pickWords(level, rand);
+function tryOnce(level, rand, pool, bag) {
+  const words = pickWords(pool, level, rand);
   if (!words) return null;
   shuffle(words, rand);
-  const laid = place(words, level, rand);
+  const laid = place(words, level, rand, bag);
   if (!laid) return null;
   return {
     size: level.size,
@@ -373,7 +409,9 @@ export function auditSopa(board, levelId) {
   if (!board || board.size !== level.size || board.letters.length !== level.size * level.size) problems.push("size");
   if (!board || board.words.length !== level.count) problems.push("count");
   if (problems.length) return { ok: false, problems };
-  if (board.letters.some((letter) => !letter || !/^[A-ZÑ]$/.test(letter))) problems.push("letters");
+  const alphabet = board.lang === "en" ? /^[A-Z]$/ : /^[A-ZÑ]$/;
+  if (board.letters.some((letter) => !letter || !alphabet.test(letter))) problems.push("letters");
+  if (board.lang === "en" && board.words.some((word) => !/^[A-Z]+$/.test(word.plain))) problems.push("ascii");
   const seen = new Set();
   for (let i = 0; i < board.words.length; i++) {
     const word = board.words[i];
@@ -410,21 +448,25 @@ export function auditSopa(board, levelId) {
   return { ok: problems.length === 0, problems };
 }
 
-export function generateSopa(date, levelId) {
+export function generateSopa(date, levelId, lang = "es") {
   const level = LEVELS[levelId];
   if (!level) throw new Error(`Unknown sopa level: ${levelId}`);
-  const key = `${levelId}|${date}`;
+  const language = lang === "en" ? "en" : "es";
+  const pool = language === "en" ? ENGLISH : WORDS;
+  const bag = language === "en" ? BAG_EN : BAG;
+  const namespace = language === "en" ? `stagewise-sopa-en-${level.id}-v1` : level.namespace;
+  const key = `${language}|${levelId}|${date}`;
   const cached = daily.get(key);
   if (cached) return cached;
   for (let attempt = 0; attempt < 80; attempt++) {
-    const rand = mulberry32(fnv(`${level.namespace}|${date}|${attempt}`));
-    const board = tryOnce(level, rand);
+    const rand = mulberry32(fnv(`${namespace}|${date}|${attempt}`));
+    const board = tryOnce(level, rand, pool, bag);
     if (!board) continue;
-    const check = auditSopa(board, levelId);
+    const record = { ...board, level: levelId, lang: language };
+    const check = auditSopa(record, levelId);
     if (!check.ok) continue;
-    const record = { ...board, level: levelId };
     daily.set(key, record);
     return record;
   }
-  throw new Error(`No sopa for ${levelId} on ${date}`);
+  throw new Error(`No sopa for ${language} ${levelId} on ${date}`);
 }
