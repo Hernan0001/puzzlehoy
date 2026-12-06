@@ -66,12 +66,11 @@ h1{font-size:22px;margin:0;letter-spacing:.02em;color:#f7f0de;text-shadow:0 1px 
 
 /* Word cards — playing-card 5:7 */
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:6px auto 12px;max-width:560px}
-.wcard{position:relative;display:block;width:min(100%,80px);aspect-ratio:5/7;height:auto;border:0;background:transparent;
+.wcard{position:relative;display:block;width:min(100%,var(--card-w,80px));aspect-ratio:5/7;height:auto;border:0;background:transparent;
   padding:0;perspective:900px;border-radius:8px;min-width:44px;min-height:44px;justify-self:center;
   transform:rotate(var(--tilt,0deg))}
-@media (min-width:900px) and (min-height:900px){
-  .wcard{width:min(100%,110px)}
-}
+.grid.wide{grid-template-columns:repeat(6,minmax(0,1fr));max-width:720px}
+.rows.wide{max-width:720px}
 .wcard-inner{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;
   -webkit-transform-style:preserve-3d;transition:transform .45s ease;border-radius:8px}
 .wcard.flipped .wcard-inner{transform:rotateY(180deg)}
@@ -79,22 +78,19 @@ h1{font-size:22px;margin:0;letter-spacing:.02em;color:#f7f0de;text-shadow:0 1px 
   backface-visibility:hidden;-webkit-backface-visibility:hidden;
   box-shadow:var(--shadow);overflow:hidden}
 .face.front{background:linear-gradient(180deg,#fffdf6 0%,#f3ead6 100%);border:1px solid #c9b896;
-  display:flex;align-items:center;justify-content:center;padding:20px 6px 18px;transform:rotateY(0deg)}
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(10px,calc(var(--card-w, 80px) * .18),20px) 4px clamp(8px,calc(var(--card-w, 80px) * .16),18px);
+  transform:rotateY(0deg)}
 .face.front::before{content:"";position:absolute;inset:4px;border:1px solid rgba(168,140,80,.45);border-radius:5px;pointer-events:none}
 .wcard .idx{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:1.05;
   font-weight:800;color:#5a3d2a;z-index:1}
-.wcard .idx .num{font-size:9px}
-.wcard .idx .ch{font-size:11px}
+.wcard .idx .num{font-size:clamp(7px,calc(var(--card-w, 80px) * .11),11px)}
+.wcard .idx .ch{font-size:clamp(8px,calc(var(--card-w, 80px) * .13),13px)}
 .wcard .idx.tl{top:5px;left:5px}
 .wcard .idx.br{bottom:5px;right:5px;transform:rotate(180deg)}
-.wcard .w{font-weight:800;letter-spacing:.02em;font-size:10px;text-transform:uppercase;color:var(--ink);
-  text-align:center;line-height:1.15;padding:0 6px;position:relative;z-index:1;max-width:100%;
+.wcard .w{font-weight:800;letter-spacing:.02em;font-size:clamp(8px,calc(var(--card-w, 80px) * .145),13px);text-transform:uppercase;color:var(--ink);
+  text-align:center;line-height:1.15;padding:0 2px;position:relative;z-index:1;max-width:100%;
   overflow-wrap:normal;word-break:normal}
-@media (min-width:900px) and (min-height:900px){
-  .wcard .w{font-size:13px;letter-spacing:.04em}
-  .wcard .idx .num{font-size:11px}
-  .wcard .idx .ch{font-size:13px}
-}
 .face.back{transform:rotateY(180deg);background-color:var(--back);
   background-image:
     linear-gradient(30deg, rgba(212,175,90,.28) 1.2px, transparent 1.2px),
@@ -150,6 +146,11 @@ button.wcard:not(.flipped):active .wcard-inner{transform:scale(.98)}
 .play-area{padding-bottom:8px}
 .play-area.has-hand{padding-bottom:8px}
 body.has-dock{height:100dvh;overflow:hidden}
+body.has-dock .top{margin-bottom:6px}
+body.has-dock .panel{padding:8px 12px;margin-bottom:6px}
+body.has-dock .rows{margin-bottom:6px}
+body.has-dock .row{min-height:54px;padding:4px 8px}
+body.has-dock .grid{margin:4px auto 4px}
 .skips{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 auto 8px;max-width:560px;color:#d5e4d0;font-size:13px}
 .skips .pcard{margin-right:4px}
 
@@ -160,6 +161,11 @@ body.has-dock{height:100dvh;overflow:hidden}
   pointer-events:none}
 .hand-dock .fan,.hand-dock .bar,.hand-dock .sub{pointer-events:auto}
 .hand-dock .sub{color:#d5e4d0}
+.hand-actions{height:48px;margin-top:6px;display:flex;align-items:center;justify-content:center}
+.hand-dock .bar{margin-top:0;flex-wrap:nowrap;width:100%;max-width:720px}
+.hand-dock .btn{min-height:40px;padding:6px 10px;font-size:clamp(11px,3.1vw,16px);white-space:nowrap}
+.hand-dock .btn.alt{flex:0 0 auto}
+.hand-dock .hand-actions .sub{font-size:13px;line-height:1.25}
 .fan{display:flex;justify-content:center;align-items:flex-end;height:118px;padding-top:16px;max-width:760px;margin:0 auto}
 .lcard{width:64px;height:90px;margin:0 -14px;border-radius:8px;
   background:linear-gradient(180deg,#fffdf6,#f3ead6);border:1px solid #c9b896;
@@ -1224,7 +1230,8 @@ function renderScores(final){
 }
 
 function cardTilt(i){ var t=[-1.6,-0.7,1.2,0.5,-1.1,1.8,-0.4,1.4,-1.8,0.8,-0.9,1.1]; return t[i%12]; }
-function dealDX(i){ return (1.5-(i%4))*28; }
+function boardCols(){ return window.innerWidth>=900 ? 6 : 4; }
+function dealDX(i){ var c=boardCols(); return ((c-1)/2-(i%c))*22; }
 function cardBack(){ return '<span class="face back"><span class="emblem"><svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="16,3 19.4,12.5 29,13 21.5,19 24,28 16,23 8,28 10.5,19 3,13 12.6,12.5" fill="#e8d9a8"/></svg></span></span>'; }
 function wordIdx(i, word){
   var ch=esc(up(word).charAt(0)), n=String(i+1);
@@ -1233,7 +1240,7 @@ function wordIdx(i, word){
 }
 
 function renderWords(){
-  var r=R(),h='<div class="grid'+(ui.dealing?' dealing':'')+'">';
+  var r=R(),h='<div class="grid'+(boardCols()===6?' wide':'')+(ui.dealing?' dealing':'')+'">';
   pendingFlip=[];
   var humanTurn=ui.phase==='human', pick=ui.phase==='pick';
   var prev=ui.prevAlive;
@@ -1277,7 +1284,7 @@ function renderRows(){
     if(!list.length) return '<div class="sub">'+tr('noneYet')+'</div>';
     return '<div class="played">'+list.map(function(c){return '<div class="'+pcardClass(c)+'">'+clueFace(c)+'</div>';}).join('')+'</div>';
   }
-  var h='<div class="rows"><div class="row y"><h3>'+tr('yes')+'</h3>'+pile(r.yes)+'</div><div class="row n"><h3>'+tr('no')+'</h3>'+pile(r.no)+'</div></div>';
+  var h='<div class="rows'+(boardCols()===6?' wide':'')+'"><div class="row y"><h3>'+tr('yes')+'</h3>'+pile(r.yes)+'</div><div class="row n"><h3>'+tr('no')+'</h3>'+pile(r.no)+'</div></div>';
   if(r.skips && r.skips.length){
     h+='<div class="skips">'+tr('skipsPlayed')+' '+r.skips.map(function(){return '<div class="pcard skip"><div class="tiny">'+tr('skip')+'</div></div>';}).join('')+'</div>';
   }
@@ -1314,7 +1321,7 @@ function renderHand(){
     var cls='lcard'+(c.type!=='letter'?' special '+c.type:'')+(isSelCard(c)?' sel':'');
     h+='<button class="'+cls+'" style="--rot:'+rot+'deg;z-index:'+(isSelCard(c)?10:i)+'" data-act="card" data-id="'+c.id+'">'+letterFace(c)+'</button>';
   });
-  h+='</div>';
+  h+='</div><div class="hand-actions">';
   if(ui.sel){
     h+='<div class="bar">';
     var label=confirmLabel();
@@ -1323,7 +1330,7 @@ function renderHand(){
   } else {
     h+='<div class="sub center">'+tr('handHint')+'</div>';
   }
-  return h+'</div>';
+  return h+'</div></div>';
 }
 function confirmLabel(){
   var s=ui.sel; if(!s) return '';
@@ -1478,7 +1485,7 @@ function render(){
   }
   if(showRules) h+=rulesSheet();
   app.innerHTML=h;
-  fitAboveHand();
+  fitBoard();
   if(pendingFlip.length){
     var ids=pendingFlip.slice();
     pendingFlip=[];
@@ -1499,19 +1506,33 @@ function fitAboveHand(){
     document.body.classList.remove('has-dock');
     app.style.maxHeight='';
     app.style.overflowY='';
-    return;
+    return null;
   }
   document.body.classList.add('has-dock');
   var limit=dock.getBoundingClientRect().top;
-  dock.querySelectorAll('.lcard').forEach(function(el){
-    var t=el.getBoundingClientRect().top;
-    if(t<limit) limit=t;
-  });
   var room=Math.floor(limit-app.getBoundingClientRect().top-8);
   app.style.overflowY='auto';
   app.style.maxHeight=Math.max(160, room)+'px';
+  return dock;
 }
-window.addEventListener('resize',function(){ if(app.querySelector('.hand-dock')) fitAboveHand(); });
+function fitBoard(){
+  var dock=fitAboveHand();
+  var grid=app.querySelector('.grid');
+  if(!dock||!grid){
+    document.documentElement.style.removeProperty('--card-w');
+    return;
+  }
+  var cols=boardCols(), rowsN=Math.ceil(12/cols), gap=7;
+  var bottom=dock.getBoundingClientRect().top-8;
+  var room=bottom-grid.getBoundingClientRect().top-12;
+  var cardH=(room-(rowsN-1)*gap)/rowsN;
+  var fromH=cardH*5/7;
+  var gridW=grid.getBoundingClientRect().width;
+  var fromW=(gridW-(cols-1)*gap)/cols;
+  var w=Math.max(44, Math.min(110, fromH, fromW));
+  document.documentElement.style.setProperty('--card-w', (Math.floor(w*10)/10)+'px');
+}
+window.addEventListener('resize',function(){ if(app.querySelector('.hand-dock')) fitBoard(); });
 
 app.addEventListener('click',function(e){
   var t=e.target.closest?e.target.closest('[data-act]'):null;
