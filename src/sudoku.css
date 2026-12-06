@@ -1,0 +1,158 @@
+/* The board stays on the leftover viewport height, with a 32px cell floor,
+   so the grid and the number pad fit without scrolling the page. */
+body:has(#sudoku-view:not([hidden])) .footer { display: none; }
+body:has(#sudoku-view:not([hidden])) .shell {
+  padding-top: calc(8px + env(safe-area-inset-top));
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+}
+body:has(#sudoku-view:not([hidden])) .top { margin-bottom: 8px; }
+
+#sudoku-view .back { margin: 0 0 4px; }
+#sudoku-view .tagline { margin: 0 0 2px; font-size: 1.25rem; }
+#sudoku-view .rule-line { margin: 0 0 6px; }
+#sudoku-view .levels { margin: 0 0 6px; }
+#sudoku-view .level-btn { min-height: 44px; padding-top: 5px; padding-bottom: 4px; }
+#sudoku-view .board-card { padding: 6px; }
+#sudoku-view .meters { margin: 6px 2px 0; }
+#sudoku-view .meter strong { font-size: 1.35rem; }
+#sudoku-view .note { min-height: 0; margin: 0; }
+#sudoku-view .note:not(:empty) { margin-top: 4px; }
+#sudoku-view .actions { margin-top: 6px; }
+#sudoku-view .win { margin-top: 8px; }
+#sudoku-view .side-share { margin-top: 12px; }
+
+.sudoku-board {
+  width: min(100%, max(16.2rem, calc(100svh - 27.75rem)));
+  aspect-ratio: 1;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  background: #f7f1e4;
+  outline: 2px solid #1d1914;
+  outline-offset: -2px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.sudoku-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: #f7f1e4;
+  color: #1d1914;
+  cursor: pointer;
+  container-type: size;
+  box-shadow: inset -1px 0 #d9cbb8, inset 0 -1px #d9cbb8;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.sudoku-cell.thick-r { box-shadow: inset -2px 0 #1d1914, inset 0 -1px #d9cbb8; }
+.sudoku-cell.thick-b { box-shadow: inset -1px 0 #d9cbb8, inset 0 -2px #1d1914; }
+.sudoku-cell.thick-r.thick-b { box-shadow: inset -2px 0 #1d1914, inset 0 -2px #1d1914; }
+.sudoku-cell.is-given { background: #e4efe6; font-weight: 700; }
+.sudoku-cell.is-peer { background: #ead9c0; }
+.sudoku-cell.is-given.is-peer { background: #d5e7d6; }
+.sudoku-cell.is-same { background: #f0c2ae; }
+.sudoku-cell.is-given.is-same { background: #e7c2ae; }
+.sudoku-cell.is-selected { outline: 2px solid #8d3b24; outline-offset: -2px; z-index: 1; }
+.sudoku-cell.is-conflict,
+.sudoku-cell.is-wrong,
+.sudoku-cell.is-peer.is-conflict,
+.sudoku-cell.is-same.is-conflict,
+.sudoku-cell.is-given.is-conflict,
+.sudoku-cell.is-given.is-peer.is-conflict,
+.sudoku-cell.is-given.is-same.is-conflict,
+.sudoku-cell.is-peer.is-wrong,
+.sudoku-cell.is-same.is-wrong,
+.sudoku-cell.is-given.is-wrong,
+.sudoku-cell.is-given.is-peer.is-wrong,
+.sudoku-cell.is-given.is-same.is-wrong { background: #f6d2cc; color: #6e1d16; }
+.sudoku-cell:focus-visible { outline: 2px solid #146b45; outline-offset: -3px; }
+.sudoku-digit {
+  font-family: Literata, "Liberation Serif", serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  font-size: 58cqmin;
+  line-height: 1;
+}
+.sudoku-cell.is-given .sudoku-digit { font-weight: 700; }
+.sudoku-marks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 1px;
+}
+.sudoku-marks i {
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.55rem;
+  font-size: 24cqmin;
+  line-height: 1;
+  color: #5c5348;
+}
+.sudoku-pad { margin-top: 6px; }
+.sudoku-digits, .sudoku-tools { display: grid; gap: 4px; }
+.sudoku-digits { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+.sudoku-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 4px; }
+.sudoku-key, .sudoku-tool {
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 2px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.sudoku-key {
+  font-family: Literata, "Liberation Serif", serif;
+  font-size: 1.15rem;
+}
+.sudoku-tool { font-size: 0.92rem; }
+.sudoku-key.is-on, .sudoku-tool.is-on {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: transparent;
+}
+.sudoku-tool:disabled { opacity: 0.42; cursor: not-allowed; }
+.sudoku-mini-stats {
+  margin: 6px 2px 0;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  line-height: 1.25;
+  white-space: pre-line;
+}
+.sudoku-error { margin: 0 0 12px; }
+.sudoku-manual { width: 100%; min-height: 7rem; margin-top: 8px; }
+.sudoku-dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+@media (min-width: 960px) {
+  .sudoku-mini-stats { display: none; }
+  .sudoku-board { width: min(100%, max(16.2rem, calc(100svh - 26.5rem))); }
+}
+@media (max-width: 959px) {
+  #sudoku-view .side { display: none; }
+  .sudoku-board { width: min(100%, max(16.2rem, calc(100svh - 30rem))); }
+  .sudoku-mini-stats { margin-top: 4px; }
+}
+@media (max-height: 780px) {
+  #sudoku-view .rule-line { display: none; }
+  .sudoku-board { width: min(100%, max(16.2rem, calc(100svh - 25.25rem))); }
+}
+@media (forced-colors: active) {
+  .sudoku-board { outline-color: CanvasText; background: Canvas; }
+  .sudoku-cell { background: Canvas; color: CanvasText; box-shadow: inset -1px 0 CanvasText, inset 0 -1px CanvasText; }
+  .sudoku-cell.is-selected { outline-color: Highlight; }
+  .sudoku-cell.is-conflict, .sudoku-cell.is-wrong { outline: 2px solid Highlight; background: Canvas; color: Highlight; }
+  .sudoku-key, .sudoku-tool { border-color: ButtonText; background: ButtonFace; color: ButtonText; }
+}
