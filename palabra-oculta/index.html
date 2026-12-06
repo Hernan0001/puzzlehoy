@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="../icon.svg" type="image/svg+xml" />
 <title>Palabra Oculta · PuzzleHoy</title>
 <style>
 :root{
@@ -147,7 +148,8 @@ button.wcard:not(.flipped):active .wcard-inner{transform:scale(.98)}
 .pcard.double{background:linear-gradient(180deg,#f8ecef,#ead5dc)}
 .pcard.skip{background:linear-gradient(180deg,#f6efd8,#e8d9a8)}
 .play-area{padding-bottom:8px}
-.play-area.has-hand{padding-bottom:180px}
+.play-area.has-hand{padding-bottom:8px}
+body.has-dock{height:100dvh;overflow:hidden}
 .skips{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 auto 8px;max-width:560px;color:#d5e4d0;font-size:13px}
 .skips .pcard{margin-right:4px}
 
@@ -989,7 +991,7 @@ var STYLES = [null,{guessAt:2},{guessAt:1},{guessAt:2}];
 var LANG_KEY = 'hiddenword-lang-v1';
 var CFG_KEY = 'hiddenword-cfg-v1';
 var app = document.getElementById('app');
-var cfg = {players:3, mode:'all', lang:'en', twists:{specials:false, risky:false, keeperBonus:false}};
+var cfg = {players:3, mode:'all', lang:'es', twists:{specials:false, risky:false, keeperBonus:false}};
 try{
   var savedLang=localStorage.getItem(LANG_KEY);
   var saved=JSON.parse(localStorage.getItem(CFG_KEY)||'{}');
@@ -997,6 +999,10 @@ try{
   if(saved.mode==='all'||saved.mode==='guess'||saved.mode==='daily') cfg.mode=saved.mode;
   if(saved.lang==='es'||saved.lang==='en') cfg.lang=saved.lang;
   else if(savedLang==='es'||savedLang==='en') cfg.lang=savedLang;
+  else {
+    var siteLang=localStorage.getItem('stagewise.lang');
+    cfg.lang=(siteLang==='es'||siteLang==='en')?siteLang:'es';
+  }
   if(saved.twists && typeof saved.twists==='object'){
     ['specials','risky','keeperBonus'].forEach(function(k){
       if(typeof saved.twists[k]==='boolean') cfg.twists[k]=saved.twists[k];
@@ -1472,6 +1478,7 @@ function render(){
   }
   if(showRules) h+=rulesSheet();
   app.innerHTML=h;
+  fitAboveHand();
   if(pendingFlip.length){
     var ids=pendingFlip.slice();
     pendingFlip=[];
@@ -1485,6 +1492,26 @@ function render(){
     });
   }
 }
+
+function fitAboveHand(){
+  var dock=app.querySelector('.hand-dock');
+  if(!dock){
+    document.body.classList.remove('has-dock');
+    app.style.maxHeight='';
+    app.style.overflowY='';
+    return;
+  }
+  document.body.classList.add('has-dock');
+  var limit=dock.getBoundingClientRect().top;
+  dock.querySelectorAll('.lcard').forEach(function(el){
+    var t=el.getBoundingClientRect().top;
+    if(t<limit) limit=t;
+  });
+  var room=Math.floor(limit-app.getBoundingClientRect().top-8);
+  app.style.overflowY='auto';
+  app.style.maxHeight=Math.max(160, room)+'px';
+}
+window.addEventListener('resize',function(){ if(app.querySelector('.hand-dock')) fitAboveHand(); });
 
 app.addEventListener('click',function(e){
   var t=e.target.closest?e.target.closest('[data-act]'):null;
