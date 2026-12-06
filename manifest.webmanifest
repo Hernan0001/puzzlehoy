@@ -1,7 +1,7 @@
 {
   "name": "PuzzleHoy",
   "short_name": "PuzzleHoy",
-  "description": "Tres puzzles distintos cada día, los mismos para todo el mundo.",
+  "description": "Puzzles diarios, los mismos para todo el mundo. Sin cuentas y sin anuncios.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

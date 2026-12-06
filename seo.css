@@ -1,0 +1,116 @@
+/* Landing pages and the short intro on the home screen. */
+.seo-page .brand {
+  color: inherit;
+  text-decoration: none;
+}
+
+.seo-page .top {
+  flex-wrap: wrap;
+}
+
+.seo-page h1 {
+  font-size: clamp(1.55rem, 6vw, 2rem);
+}
+
+.seo-page .intro {
+  max-width: 40rem;
+  margin: 0 0 14px;
+  font-size: 1.125rem;
+}
+
+.seo-page h2 {
+  margin: 18px 0 8px;
+  font-family: Literata, "Liberation Serif", serif;
+  font-size: 1.45rem;
+  letter-spacing: -0.02em;
+}
+
+.seo-page .rules,
+.seo-page .seo-games {
+  max-width: 40rem;
+  margin: 0 0 16px;
+  padding-left: 1.2rem;
+}
+
+.seo-page .rules li,
+.seo-page .seo-games li {
+  margin: 0 0 6px;
+}
+
+.seo-page .seo-games a,
+.seo-page .back a,
+.seo-page .footer a,
+#seo-intro a,
+#seo-footer-links a {
+  color: var(--ink);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.seo-page .play-row {
+  margin: 8px 0 16px;
+}
+
+.seo-page .lang-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.seo-page .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+#seo-intro {
+  max-width: 40rem;
+}
+
+.seo-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+
+.seo-links a,
+.seo-page .seo-games a,
+.seo-page .footer a,
+.seo-page .back a,
+#seo-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 14px;
+}
+
+#seo-intro .seo-links a {
+  text-decoration: none;
+}
+
+.seo-links a {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  text-decoration: none;
+}
+
+#seo-footer-links {
+  margin-top: 8px;
+}
+
+#seo-footer-links a + a {
+  margin-left: 0;
+}

@@ -1,12 +1,30 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<title>Palabra oculta diaria · PuzzleHoy</title>
+<meta name="description" content="Palabra oculta, juego diario y gratis. Pregunta sí o no hasta hallar la palabra secreta. La partida del día es la misma para todos, sin cuentas ni anuncios.">
+<link rel="canonical" href="https://puzzlehoy.com/palabra-oculta/">
+<link rel="alternate" hreflang="es" href="https://puzzlehoy.com/palabra-oculta/">
+<link rel="alternate" hreflang="en" href="https://puzzlehoy.com/en/hidden-word/">
+<link rel="alternate" hreflang="x-default" href="https://puzzlehoy.com/palabra-oculta/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PuzzleHoy">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Palabra oculta diaria · PuzzleHoy">
+<meta property="og:description" content="Palabra oculta, juego diario y gratis. Pregunta sí o no hasta hallar la palabra secreta. La partida del día es la misma para todos, sin cuentas ni anuncios.">
+<meta property="og:url" content="https://puzzlehoy.com/palabra-oculta/">
+<meta property="og:image" content="https://puzzlehoy.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PuzzleHoy. Puzzles y juegos diarios.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Palabra oculta diaria · PuzzleHoy">
+<meta name="twitter:description" content="Palabra oculta, juego diario y gratis. Pregunta sí o no hasta hallar la palabra secreta. La partida del día es la misma para todos, sin cuentas ni anuncios.">
+<meta name="twitter:image" content="https://puzzlehoy.com/og.png">
 <link rel="icon" href="../icon.svg" type="image/svg+xml" />
-<title>Palabra Oculta · PuzzleHoy</title>
 <style>
 :root{
   --felt:#1c5a3a; --felt-2:#164a30; --ink:#241e18; --mute:#6a645b; --line:#d5cdb8;
@@ -229,10 +247,24 @@ table.res tr.win td{font-weight:800}
 
 .lang-switch{display:flex;gap:6px;margin:0 0 12px}
 .lang-switch .btn{flex:1;min-height:44px}
+.seo-card{max-width:760px;margin:0 auto 12px;background:#fbf6ea;color:#241e18;border-radius:12px;padding:12px 14px}
+.seo-card p{margin:0 0 8px}
+.seo-card ol{margin:0 0 8px;padding-left:1.2rem}
+.seo-card li{margin:4px 0}
+.seo-card a{color:#241e18;font-weight:700}
 
 </style>
 </head>
 <body>
+<section class="seo-card" id="seo-card" lang="es">
+  <p id="seo-card-copy">Una de doce palabras es la secreta. Pregunta si tiene una letra, o intenta adivinarla. En la partida diaria, todas las personas reciben las mismas doce palabras y la misma palabra secreta.</p>
+  <ol id="seo-card-rules">
+    <li>En tu turno haces una sola cosa: preguntas por una letra o adivinas una palabra.</li>
+    <li>La carta va a la fila Sí o a la fila No. Las palabras que ya no encajan se voltean.</li>
+    <li>Si te equivocas en la partida diaria, esa palabra se voltea y sigues.</li>
+  </ol>
+  <p><a id="seo-card-lang" href="/en/hidden-word/" hreflang="en" lang="en">English</a></p>
+</section>
 <div id="app"></div>
 <script>
 window.HW_WORDS = ["anchor","apple","artist","autumn","baby","bacon","banana","basket","beach","bean","bell","berry","black","blanket","bottle","bowl","brave","bread","bridge","brother","brown","bucket","build","butter","button","cake","camel","camera","camp","candle","candy","canyon","carrot","castle","catch","chair","cheese","cherry","circus","clean","climb","clock","cloud","comet","cookie","copper","corner","crayon","dance","desert","desk","doctor","dolphin","dragon","dream","eagle","engine","eraser","family","farmer","father","fence","fish","floor","flower","flute","forest","fork","fresh","friend","game","garden","glass","gloves","gold","goose","grape","green","guitar","hammer","happy","holiday","honey","horse","house","iron","island","jacket","jungle","kitchen","knife","knight","koala","ladder","lake","lamp","laugh","lemon","lesson","letter","library","mango","marker","market","mirror","money","monkey","mother","mouse","movie","music","noodle","number","ocean","onion","orange","paint","panda","paper","parade","party","peach","pencil","pepper","phone","piano","picnic","pillow","pizza","plane","planet","plate","pocket","poem","potato","purple","puzzle","rabbit","radio","rain","rice","river","rocket","ruler","salad","scarf","school","shark","sheep","shirt","shoes","shovel","silver","sister","sleep","smart","smile","snake","snow","socks","soup","spider","spoon","spring","stone","storm","story","stream","street","sugar","summer","sweet","swim","table","teacher","throw","thunder","tiger","tomato","train","truck","trumpet","turtle","valley","violin","walk","wallet","watch","water","whale","wheel","white","wind","window","winter","wizard","write","yellow","zebra","zipper","acorn","airport","album","alley","almond","ankle","apron","arrow","attic","aunt","badge","bagel","bakery","balcony","balloon","bank","barn","barrel","basin","beads","beanie","bedroom","beetle","bench","bike","birch","biscuit","block","bloom","blouse","board","boat","bone","book","boots","brain","brake","brass","brick","broom","brush","bubble","bunny","burrito","bush","cabin","cabinet","cable","cactus","cafe","penguin","calf","canal","cannon","cape","card","cargo","carpet","cart","cartoon","cave","cedar","celery","cereal","chain","chalk","cheek","chef","chest","chick","child","chimney","chin","chip","cider","cinema","circle","city","claw","clay","clerk","cliff","cloak","cloth","clown","coach","coast","coat","cocoa","coconut","coffee","coin","cola","collar","color","colt","comb","comic","compass","cork","corn","cotton","couch","cousin","cowboy","crab","cracker","cradle","crane","crate","creek","crisp","crow","crown","crumb","crust","cube","cupcake","curtain","cushion","daisy","dairy","dart","dawn","deck","deer","diamond","dice","dinner","dish","dock","doll","donkey","door","drawer","dress","drink","drum","duck","dusk","dust","earring","earth","easel","elbow","fairy","fang","farm","fawn","feast","fern","ferry","field","film","finger","flag","flake","flame","flare","flash","flask","flint","flood","flour","foam","foil","food","foot","fridge","fries","frog","frost","fruit","fudge","garage","garlic","gecko","giant","gift","ginger","giraffe","girl","globe","glue","goat","gopher","grain","grandma","grandpa","grapes","grass","gravy","grove","hammock","hand","hanger","harp","hawk","haze","head","hedge","helmet","herb","hero","hill","hinge","hive","hobby","hockey","hood","hook","horn","hotel","igloo","insect","ivory","jazz","jelly","jewel","joke","journal","juice","kayak","kettle","king","kite","kitten","kiwi","knob","label","lace","ladybug","lamb","land","lane","lantern","lava","lawn","leaf","lily","lime","linen","lion","lizard","loaf","lobby","loft","logo","lotion","lunch","magic","mail","maple","marble","marina","mask","mast","match","math","medal","menu","metal","meter","mice","milk","mill","mint","mist","mixer","model","mole","month","moon","moose","moss","motel","moth","motor","mouth","muffin","mule","museum","mustard","nacho","nail","napkin","navy","neck","needle","nephew","nest","nickel","niece","night","noise","north","nose","novel","nurse","oasis"];
@@ -890,13 +922,13 @@ es: {
   seeResult: 'Ver el resultado',
   gotIt: 'Entendido',
   cancel: 'Cancelar',
-  intro: 'Encuentra la palabra oculta. Juega contra la computadora o arma la partida diaria. No se envía ni se guarda nada en internet',
+  intro: 'Encuentra la palabra oculta. Juega una partida en este navegador o arma la partida diaria. No se envía ni se guarda nada en internet',
   introDaily: ', salvo tu mejor marca y tu racha en este aparato',
   howPlay: '¿Cómo quieres jugar?',
   modeAll: 'Todos somos guardianes por turno, yo también',
-  modeGuess: 'La computadora es siempre la guardiana (yo solo adivino)',
+  modeGuess: 'El juego guarda la palabra y yo solo adivino',
   modeDaily: 'Partida diaria: solo yo, el mismo desafío para todos hoy',
-  nPlayers: 'Número de jugadores (tú y las computadoras)',
+  nPlayers: 'Número de jugadores (tú y los rivales)',
   twistsTitle: 'Variantes opcionales',
   twistsHelp: 'Déjalas apagadas para jugar con las reglas de siempre. Enciende las que quieras probar.',
   specialsTitle: 'Cartas especiales',
@@ -1006,6 +1038,22 @@ var I18N = window.HW_I18N;
 var STYLES = [null,{guessAt:2},{guessAt:1},{guessAt:2}];
 var LANG_KEY = 'hiddenword-lang-v1';
 var CFG_KEY = 'hiddenword-cfg-v1';
+try {
+  var langParam = new URLSearchParams(location.search).get('lang');
+  if (langParam === 'es' || langParam === 'en') {
+    localStorage.setItem('stagewise.lang', langParam);
+    localStorage.setItem(LANG_KEY, langParam);
+    var prevCfg = {};
+    try { prevCfg = JSON.parse(localStorage.getItem(CFG_KEY) || '{}') || {}; } catch (err) { prevCfg = {}; }
+    if (!prevCfg || typeof prevCfg !== 'object') prevCfg = {};
+    prevCfg.lang = langParam;
+    localStorage.setItem(CFG_KEY, JSON.stringify(prevCfg));
+    var langParams = new URLSearchParams(location.search);
+    langParams.delete('lang');
+    var langQuery = langParams.toString();
+    history.replaceState(null, '', location.pathname + (langQuery ? '?' + langQuery : '') + location.hash);
+  }
+} catch (err) {}
 var app = document.getElementById('app');
 var cfg = {players:3, mode:'all', lang:'es', twists:{specials:false, risky:false, keeperBonus:false}};
 try{
@@ -1489,8 +1537,34 @@ function renderSetup(){
 }
 
 
+function paintSeo(){
+  var card=document.getElementById('seo-card');
+  var copy=document.getElementById('seo-card-copy');
+  var list=document.getElementById('seo-card-rules');
+  var jump=document.getElementById('seo-card-lang');
+  if(!card||!copy||!list||!jump) return;
+  if(cfg.lang==='en'){
+    card.lang='en';
+    copy.textContent='One of twelve words is the secret. Ask whether it has a letter, or guess the word. In the daily game, everyone gets the same twelve words and the same secret.';
+    list.innerHTML='<li>On your turn, do one thing: ask about a letter, or guess a word.</li><li>The card goes to the Yes row or the No row. Words that no longer fit turn face down.</li><li>In the daily game, a wrong guess turns that word over and you keep going.</li>';
+    jump.href='/palabra-oculta/?lang=es';
+    jump.lang='es';
+    jump.setAttribute('hreflang','es');
+    jump.textContent='Español';
+  } else {
+    card.lang='es';
+    copy.textContent='Una de doce palabras es la secreta. Pregunta si tiene una letra, o intenta adivinarla. En la partida diaria, todas las personas reciben las mismas doce palabras y la misma palabra secreta.';
+    list.innerHTML='<li>En tu turno haces una sola cosa: preguntas por una letra o adivinas una palabra.</li><li>La carta va a la fila Sí o a la fila No. Las palabras que ya no encajan se voltean.</li><li>Si te equivocas en la partida diaria, esa palabra se voltea y sigues.</li>';
+    jump.href='/en/hidden-word/';
+    jump.lang='en';
+    jump.setAttribute('hreflang','en');
+    jump.textContent='English';
+  }
+}
 function render(){
-  document.documentElement.lang=cfg.lang==='es'?'es':'en'; document.title='Palabra Oculta · PuzzleHoy';
+  document.documentElement.lang=cfg.lang==='es'?'es':'en';
+  document.title=cfg.lang==='es'?'Palabra oculta diaria · PuzzleHoy':'Hidden Word, a free daily puzzle · PuzzleHoy';
+  paintSeo();
   var h='<div class="top"><div class="top-title"><a class="site-back" href="../">← PuzzleHoy</a><h1>'+tr('title')+'</h1></div><div class="top-actions"><button class="btn alt small" data-act="menu">'+tr('menu')+'</button><button class="btn alt small" data-act="rules">'+tr('howToPlay')+'</button></div></div>';
   if(!G){
     h+=renderSetup();

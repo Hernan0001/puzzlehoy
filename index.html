@@ -3,12 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="robots" content="noindex,nofollow" />
-    <title>PuzzleHoy — los puzzles de cada día</title>
+    <title>PuzzleHoy · Puzzles y juegos diarios gratis en español</title>
     <meta
       name="description"
-      content="Tres puzzles distintos cada día, los mismos para todo el mundo. Se arman en tu navegador, sin cuentas y sin anuncios."
+      content="Puzzles y juegos diarios gratis: sopa de letras, sudoku, bordado, trama, faroles y palabra oculta. El mismo para todos, en tu navegador sin cuentas ni anuncios."
     />
+    <link rel="canonical" href="https://puzzlehoy.com/" />
+    <link rel="alternate" hreflang="es" href="https://puzzlehoy.com/" />
+    <link rel="alternate" hreflang="en" href="https://puzzlehoy.com/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://puzzlehoy.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PuzzleHoy" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:title" content="PuzzleHoy · Puzzles y juegos diarios gratis en español" />
+    <meta
+      property="og:description"
+      content="Puzzles y juegos diarios gratis: sopa de letras, sudoku, bordado, trama, faroles y palabra oculta. El mismo para todos, en tu navegador sin cuentas ni anuncios."
+    />
+    <meta property="og:url" content="https://puzzlehoy.com/" />
+    <meta property="og:image" content="https://puzzlehoy.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PuzzleHoy. Puzzles y juegos diarios." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PuzzleHoy · Puzzles y juegos diarios gratis en español" />
+    <meta
+      name="twitter:description"
+      content="Puzzles y juegos diarios gratis: sopa de letras, sudoku, bordado, trama, faroles y palabra oculta. El mismo para todos, en tu navegador sin cuentas ni anuncios."
+    />
+    <meta name="twitter:image" content="https://puzzlehoy.com/og.png" />
     <meta name="theme-color" content="#efe6d6" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
@@ -16,22 +39,63 @@
     <meta name="apple-mobile-web-app-title" content="PuzzleHoy" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="manifest" href="./manifest.webmanifest" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "PuzzleHoy",
+        "url": "https://puzzlehoy.com/",
+        "inLanguage": "es",
+        "description": "Puzzles y juegos diarios gratis: sopa de letras, sudoku, bordado, trama, faroles y palabra oculta. El mismo para todos, en tu navegador sin cuentas ni anuncios."
+      }
+    </script>
     <script>
       ;(function () {
         var lang = 'es'
         try {
-          var saved = localStorage.getItem('stagewise.lang')
-          if (saved === 'es' || saved === 'en') lang = saved
-          else if ((navigator.language || '').toLowerCase().indexOf('en') === 0) lang = 'en'
+          var params = new URLSearchParams(location.search)
+          var requested = params.get('lang')
+          if (requested === 'es' || requested === 'en') {
+            lang = requested
+            localStorage.setItem('stagewise.lang', requested)
+            params.delete('lang')
+            var query = params.toString()
+            history.replaceState(null, '', location.pathname + (query ? '?' + query : '') + location.hash)
+          } else {
+            var saved = localStorage.getItem('stagewise.lang')
+            if (saved === 'es' || saved === 'en') lang = saved
+          }
         } catch (e) {}
         document.documentElement.lang = lang
       })()
     </script>
     <script type="module" crossorigin src="./assets/index-f15McYZX.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-x5tCIob6.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-x5tCIob6.css" />
+    <link rel="stylesheet" href="./seo.css" />
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <div class="shell">
+        <h1>PuzzleHoy</h1>
+        <p class="rule-line">
+          Cada día hay un puzzle nuevo de cada juego, y es el mismo para todas las personas. Se arma en tu
+          navegador, sin cuentas y sin anuncios.
+        </p>
+        <nav class="seo-links" aria-label="Juegos">
+          <a href="/sopa-de-letras/">Sopa de letras</a>
+          <a href="/sudoku/">Sudoku</a>
+          <a href="/bordado/">El bordado</a>
+          <a href="/trama/">La trama</a>
+          <a href="/faroles/">Faroles</a>
+          <a href="/palabra-oculta/">Palabra oculta</a>
+        </nav>
+        <p class="footer">
+          <a href="/acerca/">Acerca de</a>
+          ·
+          <a href="/en/" hreflang="en" lang="en">English</a>
+        </p>
+      </div>
+    </div>
     <noscript>
       <p>PuzzleHoy necesita JavaScript para armar los puzzles del día.</p>
       <p>PuzzleHoy needs JavaScript to build the daily puzzles.</p>
@@ -45,5 +109,6 @@
     ></script>
     <link rel="stylesheet" href="./src/sopa.css" />
     <script type="module" src="./src/sopa-boot.mjs"></script>
+    <script type="module" src="./src/seo-home.mjs"></script>
   </body>
 </html>
