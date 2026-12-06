@@ -34,7 +34,9 @@ body{
 button{font:inherit;touch-action:manipulation;cursor:pointer}
 h1{font-size:22px;margin:0;letter-spacing:.02em;color:#f7f0de;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .site-back{display:block;margin:0 0 2px;font-size:13px;font-weight:600;color:#d5e4d0;text-decoration:none}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin-bottom:10px}
+.top-actions{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.top-actions .btn.small{white-space:nowrap}
 .sub{color:#d5e4d0;font-size:14px}
 .panel .sub, .setup .sub, .sheet .sub, .twists .sub, .keep .sub{color:var(--mute)}
 .btn{border:0;border-radius:var(--r);padding:12px 18px;background:var(--accent);color:#fff;font-weight:700;min-height:48px}
@@ -212,6 +214,8 @@ body.has-dock .grid{margin:4px auto 4px}
 .overlay{position:fixed;inset:0;background:#0006;display:flex;align-items:flex-end;justify-content:center;padding:12px;z-index:5}
 @media (min-width:560px){.overlay{align-items:center}}
 .sheet{background:var(--face);border-radius:16px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:16px 18px;color:var(--ink)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;background:var(--face);z-index:1;margin:-4px 0 8px;padding-bottom:8px}
+.sheet-head h2{margin:0}
 .sheet h2{margin:0 0 6px;font-size:20px}
 .sheet ol,.sheet ul{padding-left:20px;margin:6px 0}
 .sheet li{margin:5px 0}
@@ -758,6 +762,9 @@ window.HW_I18N = {
 en: {
   title: 'Hidden Word',
   howToPlay: 'How to play',
+  menu: 'Menu',
+  leaveAsk: 'Leave this game?',
+  close: 'Close',
   start: 'Start game',
   playAgain: 'Play again',
   changeSettings: 'Change settings',
@@ -873,6 +880,9 @@ en: {
 es: {
   title: 'Palabra Oculta',
   howToPlay: 'Cómo se juega',
+  menu: 'Menú',
+  leaveAsk: '¿Salir de esta partida?',
+  close: 'Cerrar',
   start: 'Empezar',
   playAgain: 'Jugar de nuevo',
   changeSettings: 'Cambiar opciones',
@@ -1015,7 +1025,7 @@ try{
     });
   }
 }catch(e){}
-var G = null, ui = null, timer = null, showRules = false, pendingFlip = [];
+var G = null, ui = null, timer = null, showRules = false, askLeave = false, pendingFlip = [];
 
 function tr(key, vars){
   var pack=I18N[cfg.lang]||I18N.en;
@@ -1070,6 +1080,7 @@ function recordDaily(clues){
 
 function newGame(){
   clearTimeout(timer);
+  askLeave=false;
   var opts={players:cfg.players, mode:cfg.mode, words:wordList(), twists:cfg.twists, lang:cfg.lang};
   G=HW.createGame(opts);
   ui={sel:null, msg:'', log:[], phase:'', deltas:null, prevAlive:null, practice:false, daily:null, ask:null, dealing:false};
@@ -1397,13 +1408,25 @@ function renderGameEnd(){
   return h;
 }
 
+function leaveSheet(){
+  return '<div class="overlay" data-act="stay"><div class="sheet" data-stop="1"><h2>'+tr('leaveAsk')+'</h2>'+
+    '<div class="bar"><button class="btn" data-act="menu-yes">'+tr('yes')+'</button><button class="btn alt" data-act="stay">'+tr('no')+'</button></div></div></div>';
+}
+function goSetup(){
+  clearTimeout(timer);
+  askLeave=false;
+  showRules=false;
+  G=null;
+  render();
+}
+
 function rulesSheet(){
   var extra='';
   if(cfg.mode==='daily'|| (G&&G.mode==='daily')) extra+='<li>'+tr('rulesDaily')+'</li>';
   if(cfg.twists.specials) extra+='<li>'+tr('rulesSpecials')+'</li>';
   if(cfg.twists.risky) extra+='<li>'+tr('rulesRisky')+'</li>';
   if(cfg.twists.keeperBonus) extra+='<li>'+tr('rulesBonus')+'</li>';
-  return '<div class="overlay" data-act="closerules"><div class="sheet" data-stop="1"><h2>'+tr('howToPlay')+'</h2>'+
+  return '<div class="overlay" data-act="closerules"><div class="sheet" data-stop="1"><div class="sheet-head"><h2>'+tr('howToPlay')+'</h2><button class="btn alt small" data-act="closerules">'+tr('close')+'</button></div>'+
   '<p>'+tr('rulesIntro')+'</p><ol>'+
   '<li>'+tr('rules1')+'</li>'+
   '<li>'+tr('rules2')+'</li>'+
@@ -1468,7 +1491,7 @@ function renderSetup(){
 
 function render(){
   document.documentElement.lang=cfg.lang==='es'?'es':'en'; document.title='Palabra Oculta · PuzzleHoy';
-  var h='<div class="top"><div><a class="site-back" href="../">← PuzzleHoy</a><h1>'+tr('title')+'</h1></div><button class="btn alt small" data-act="rules">'+tr('howToPlay')+'</button></div>';
+  var h='<div class="top"><div class="top-title"><a class="site-back" href="../">← PuzzleHoy</a><h1>'+tr('title')+'</h1></div><div class="top-actions"><button class="btn alt small" data-act="menu">'+tr('menu')+'</button><button class="btn alt small" data-act="rules">'+tr('howToPlay')+'</button></div></div>';
   if(!G){
     h+=renderSetup();
   } else if(ui.phase==='gameEnd'){
@@ -1484,6 +1507,7 @@ function render(){
     h+='<div class="play-area'+(ui.phase==='human'?' has-hand':'')+'">'+renderRows()+renderWords()+'</div>'+renderBottom()+renderHand();
   }
   if(showRules) h+=rulesSheet();
+  if(askLeave) h+=leaveSheet();
   app.innerHTML=h;
   fitBoard();
   if(pendingFlip.length){
@@ -1541,6 +1565,12 @@ app.addEventListener('click',function(e){
   var a=t.getAttribute('data-act');
   if(a==='rules'){showRules=true;return render();}
   if(a==='closerules'){showRules=false;return render();}
+  if(a==='menu'){
+    if(G&&ui&&ui.phase!=='gameEnd'){askLeave=true;return render();}
+    return goSetup();
+  }
+  if(a==='menu-yes') return goSetup();
+  if(a==='stay'){askLeave=false;return render();}
   if(a==='np'){cfg.players=+t.getAttribute('data-n');saveCfg();return render();}
   if(a==='mode'){cfg.mode=t.getAttribute('data-m');saveCfg();return render();}
   if(a==='lang'){ cfg.lang=t.getAttribute('data-l'); saveCfg(); if(G){clearTimeout(timer);G=null;} return render(); }
