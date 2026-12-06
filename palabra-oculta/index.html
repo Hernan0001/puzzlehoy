@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Palabra Oculta · PuzzleHoy</title>
+<style>
+:root{
+  --felt:#1c5a3a; --felt-2:#164a30; --ink:#241e18; --mute:#6a645b; --line:#d5cdb8;
+  --face:#fbf6ea; --accent:#3d5a80; --accent-d:#2d4563;
+  --yes:#7dcea0; --yes-ink:#c8f0d4; --no:#e8a090; --no-ink:#f5cfc8;
+  --gold:#c6a35a; --back:#3a1c2c; --cream:#efe4c8;
+  --r:12px; --shadow:0 3px 10px rgba(0,0,0,.32);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--felt);color:#f3ecd9;
+  font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-text-size-adjust:100%}
+body{
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  background-color:var(--felt);
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgba(255,255,255,.10), transparent 55%),
+    radial-gradient(rgba(0,0,0,.07) 0.6px, transparent 0.7px),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.03) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #217248 0%, #1a5a3a 45%, #154830 100%);
+  background-size:auto, 5px 5px, auto, auto;
+  min-height:100vh;
+}
+#app{max-width:760px;margin:0 auto}
+button{font:inherit;touch-action:manipulation;cursor:pointer}
+h1{font-size:22px;margin:0;letter-spacing:.02em;color:#f7f0de;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.site-back{display:block;margin:0 0 2px;font-size:13px;font-weight:600;color:#d5e4d0;text-decoration:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.sub{color:#d5e4d0;font-size:14px}
+.panel .sub, .setup .sub, .sheet .sub, .twists .sub, .keep .sub{color:var(--mute)}
+.btn{border:0;border-radius:var(--r);padding:12px 18px;background:var(--accent);color:#fff;font-weight:700;min-height:48px}
+.btn:active{background:var(--accent-d)}
+.btn.alt{background:#efe9dc;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.yes{background:#2f6b4a} .btn.no{background:#9a3f3f}
+.btn[disabled]{opacity:.4}
+.btn.small{min-height:44px;padding:8px 14px;font-size:15px}
+.panel{background:rgba(255,253,248,.94);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px;box-shadow:var(--shadow);color:var(--ink)}
+.scores{display:flex;gap:8px;flex-wrap:wrap}
+.chip{flex:1 1 70px;border:2px solid var(--line);border-radius:var(--r);padding:5px 8px;background:var(--face);min-width:68px;color:var(--ink)}
+.chip.turn{border-color:var(--accent);box-shadow:0 0 0 2px rgba(61,90,128,.2)}
+.chip .nm{font-weight:700;font-size:15px}
+.chip .pt{font-size:22px;font-weight:800;line-height:1.1}
+.chip .tag{font-size:12px;color:var(--mute)}
+.msg{font-size:17px;font-weight:600;min-height:0;color:var(--ink)}
+.log{margin:6px 0 0;padding:0;list-style:none;color:var(--mute);font-size:14px}
+
+/* Keeper secret */
+.keep{background:rgba(255,248,232,.95);border:1px solid var(--gold);border-radius:var(--r);
+  padding:8px 12px;margin:10px 0;font-weight:600;color:var(--ink);
+  display:flex;align-items:center;gap:12px}
+.secret-mini{position:relative;width:44px;height:62px;flex:0 0 44px;border-radius:6px;
+  box-shadow:var(--shadow);overflow:hidden}
+.secret-mini .face.back{border-radius:6px;border-width:2px}
+.secret-lab{position:absolute;left:0;right:0;bottom:3px;text-align:center;
+  font-size:7px;letter-spacing:.08em;text-transform:uppercase;color:#e8d9a8;font-weight:800}
+.keep-txt{flex:1}
+
+/* Word cards — playing-card 5:7 */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:6px auto 12px;max-width:560px}
+.wcard{position:relative;display:block;width:min(100%,80px);aspect-ratio:5/7;height:auto;border:0;background:transparent;
+  padding:0;perspective:900px;border-radius:8px;min-width:44px;min-height:44px;justify-self:center;
+  transform:rotate(var(--tilt,0deg))}
+@media (min-width:900px) and (min-height:900px){
+  .wcard{width:min(100%,110px)}
+}
+.wcard-inner{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;
+  -webkit-transform-style:preserve-3d;transition:transform .45s ease;border-radius:8px}
+.wcard.flipped .wcard-inner{transform:rotateY(180deg)}
+.face{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:8px;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  box-shadow:var(--shadow);overflow:hidden}
+.face.front{background:linear-gradient(180deg,#fffdf6 0%,#f3ead6 100%);border:1px solid #c9b896;
+  display:flex;align-items:center;justify-content:center;padding:20px 6px 18px;transform:rotateY(0deg)}
+.face.front::before{content:"";position:absolute;inset:4px;border:1px solid rgba(168,140,80,.45);border-radius:5px;pointer-events:none}
+.wcard .idx{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:1.05;
+  font-weight:800;color:#5a3d2a;z-index:1}
+.wcard .idx .num{font-size:9px}
+.wcard .idx .ch{font-size:11px}
+.wcard .idx.tl{top:5px;left:5px}
+.wcard .idx.br{bottom:5px;right:5px;transform:rotate(180deg)}
+.wcard .w{font-weight:800;letter-spacing:.02em;font-size:10px;text-transform:uppercase;color:var(--ink);
+  text-align:center;line-height:1.15;padding:0 6px;position:relative;z-index:1;max-width:100%;
+  overflow-wrap:normal;word-break:normal}
+@media (min-width:900px) and (min-height:900px){
+  .wcard .w{font-size:13px;letter-spacing:.04em}
+  .wcard .idx .num{font-size:11px}
+  .wcard .idx .ch{font-size:13px}
+}
+.face.back{transform:rotateY(180deg);background-color:var(--back);
+  background-image:
+    linear-gradient(30deg, rgba(212,175,90,.28) 1.2px, transparent 1.2px),
+    linear-gradient(150deg, rgba(212,175,90,.28) 1.2px, transparent 1.2px),
+    linear-gradient(90deg, rgba(212,175,90,.10) 1px, transparent 1px);
+  background-size:14px 24px, 14px 24px, 8px 8px;
+  border:3px solid var(--cream);display:flex;align-items:center;justify-content:center}
+.emblem{width:42%;aspect-ratio:1;border:1.5px solid rgba(232,217,168,.9);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;background:rgba(58,28,44,.45);
+  box-shadow:inset 0 0 0 3px rgba(58,28,44,.35),0 0 0 2px rgba(232,217,168,.28)}
+.emblem svg{width:62%;height:62%;display:block}
+.wcard.sel .face.front{border-color:var(--accent);box-shadow:0 0 0 3px rgba(61,90,128,.35),var(--shadow)}
+.wcard.mine .face.front{border-color:var(--gold);box-shadow:0 0 0 3px rgba(198,163,90,.45),var(--shadow)}
+.wcard.answer .face.front{background:#f4efe0;border-color:var(--gold)}
+button.wcard:not(.flipped):active .wcard-inner{transform:scale(.98)}
+
+/* Deal from a stock above the grid */
+.table{position:relative}
+.stock{display:none}
+.grid.dealing .wcard{
+  animation:dealFly .42s ease-out both;
+  animation-delay:calc(var(--d, 0) * 70ms);
+}
+@keyframes dealFly{
+  0%{opacity:0;transform:translate(var(--dx,0px),-170px) rotate(-16deg) scale(.82)}
+  100%{opacity:1;transform:rotate(var(--tilt,0deg)) scale(1)}
+}
+@media (prefers-reduced-motion:reduce){
+  .wcard-inner{transition:none}
+  button.wcard:not(.flipped):active .wcard-inner{transform:none}
+  .grid.dealing .wcard{animation:none}
+}
+
+/* YES / NO piles on the felt */
+.rows{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 auto 10px;max-width:560px}
+.row{border-radius:10px;padding:5px 8px 6px;min-height:68px;
+  background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.row h3{margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.row.y h3{color:var(--yes-ink)} .row.n h3{color:var(--no-ink)}
+.row .sub{color:#c5d6c8;font-size:13px}
+.played{display:flex;gap:0;flex-wrap:nowrap;min-height:58px;align-items:flex-end;overflow:visible}
+.pcard{width:44px;height:62px;margin-right:-16px;border-radius:6px;
+  background:linear-gradient(180deg,#fffdf6,#f3ead6);border:1px solid #c9b896;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;font-weight:800;text-transform:uppercase;position:relative;
+  flex-shrink:0;color:var(--ink)}
+.pcard .big{font-size:18px;line-height:1}
+.pcard .tiny{font-size:7.5px;letter-spacing:.04em;color:var(--mute);font-weight:700;margin-top:2px;text-align:center}
+.pcard.starts{background:linear-gradient(180deg,#eef3fa,#d9e3f0)}
+.pcard.double{background:linear-gradient(180deg,#f8ecef,#ead5dc)}
+.pcard.skip{background:linear-gradient(180deg,#f6efd8,#e8d9a8)}
+.play-area{padding-bottom:8px}
+.play-area.has-hand{padding-bottom:180px}
+.skips{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 auto 8px;max-width:560px;color:#d5e4d0;font-size:13px}
+.skips .pcard{margin-right:4px}
+
+/* Fanned hand — fixed so it never covers the grid */
+.hand-dock{position:fixed;left:0;right:0;bottom:0;z-index:4;margin:0;
+  padding:10px 12px max(10px,env(safe-area-inset-bottom));
+  background:linear-gradient(to bottom,transparent 0%,rgba(12,40,24,.88) 36%);
+  pointer-events:none}
+.hand-dock .fan,.hand-dock .bar,.hand-dock .sub{pointer-events:auto}
+.hand-dock .sub{color:#d5e4d0}
+.fan{display:flex;justify-content:center;align-items:flex-end;height:118px;padding-top:16px;max-width:760px;margin:0 auto}
+.lcard{width:64px;height:90px;margin:0 -14px;border-radius:8px;
+  background:linear-gradient(180deg,#fffdf6,#f3ead6);border:1px solid #c9b896;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;font-weight:800;text-transform:uppercase;
+  transform:rotate(var(--rot,0deg)) translateY(var(--lift,0));
+  transform-origin:bottom center;transition:transform .2s ease;padding:10px 2px 8px;position:relative;
+  color:var(--ink);min-width:44px;min-height:44px}
+.lcard .idx{position:absolute;font-size:9px;font-weight:800;line-height:1;color:#5a3d2a}
+.lcard .idx.tl{top:5px;left:5px}
+.lcard .idx.br{bottom:5px;right:5px;transform:rotate(180deg)}
+.lcard .big{font-size:26px;line-height:1}
+.lcard .tiny{font-size:8px;letter-spacing:.04em;color:var(--mute);font-weight:700;margin-top:2px;text-align:center;line-height:1.1}
+.lcard.special{width:70px}
+.lcard.starts{background:linear-gradient(180deg,#eef3fa,#d9e3f0)}
+.lcard.double{background:linear-gradient(180deg,#f8ecef,#ead5dc)}
+.lcard.skip{background:linear-gradient(180deg,#f6efd8,#e8d9a8)}
+.lcard.sel{--lift:-22px;border-color:var(--accent);box-shadow:0 0 0 3px rgba(61,90,128,.35),var(--shadow);z-index:2}
+.lcard[disabled]{opacity:.4}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;justify-content:center}
+.center{text-align:center}
+
+/* Setup / end panels stay light on the felt */
+.setup label.opt{display:block;border:2px solid var(--line);border-radius:var(--r);padding:12px;margin:8px 0;background:var(--face);color:var(--ink)}
+.setup input[type=radio]{margin-right:8px;transform:scale(1.2)}
+.setup label.on{border-color:var(--accent);background:#eef2f7}
+.num-btns{display:flex;gap:8px}
+.num-btns .btn{flex:1}
+.num-btns .btn.alt.on{background:var(--accent);color:#fff}
+.twists{margin-top:12px;color:var(--ink)}
+.twists h3{margin:0 0 6px;font-size:15px}
+.switch{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:var(--r);
+  padding:10px 12px;margin:8px 0;background:var(--face);cursor:pointer;color:var(--ink)}
+.switch.on{border-color:var(--accent);background:#eef2f7}
+.switch input{position:absolute;opacity:0}
+.knob{flex:0 0 44px;height:26px;border-radius:13px;background:#cfc6b4;position:relative;margin-top:2px;transition:background .2s}
+.knob::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.switch.on .knob{background:var(--accent)}
+.switch.on .knob::after{transform:translateX(18px)}
+.switch .lab{text-align:left;flex:1}.switch .lab b{display:block;font-size:15px}
+.switch .lab span{display:block;font-size:13px;color:var(--mute);font-weight:400}
+
+.overlay{position:fixed;inset:0;background:#0006;display:flex;align-items:flex-end;justify-content:center;padding:12px;z-index:5}
+@media (min-width:560px){.overlay{align-items:center}}
+.sheet{background:var(--face);border-radius:16px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:16px 18px;color:var(--ink)}
+.sheet h2{margin:0 0 6px;font-size:20px}
+.sheet ol,.sheet ul{padding-left:20px;margin:6px 0}
+.sheet li{margin:5px 0}
+.pos{color:#2f6b4a} .neg{color:#9a3f3f}
+table.res{width:auto;min-width:200px;max-width:280px;margin:8px auto;border-collapse:collapse;text-align:left;color:var(--ink)}
+table.res td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+table.res td:last-child{text-align:right;font-weight:800;padding-left:28px;font-variant-numeric:tabular-nums}
+table.res tr.win td{font-weight:800}
+.daily-stat{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.daily-stat .chip{flex:1 1 100px}
+
+.lang-switch{display:flex;gap:6px;margin:0 0 12px}
+.lang-switch .btn{flex:1;min-height:44px}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+window.HW_WORDS = ["anchor","apple","artist","autumn","baby","bacon","banana","basket","beach","bean","bell","berry","black","blanket","bottle","bowl","brave","bread","bridge","brother","brown","bucket","build","butter","button","cake","camel","camera","camp","candle","candy","canyon","carrot","castle","catch","chair","cheese","cherry","circus","clean","climb","clock","cloud","comet","cookie","copper","corner","crayon","dance","desert","desk","doctor","dolphin","dragon","dream","eagle","engine","eraser","family","farmer","father","fence","fish","floor","flower","flute","forest","fork","fresh","friend","game","garden","glass","gloves","gold","goose","grape","green","guitar","hammer","happy","holiday","honey","horse","house","iron","island","jacket","jungle","kitchen","knife","knight","koala","ladder","lake","lamp","laugh","lemon","lesson","letter","library","mango","marker","market","mirror","money","monkey","mother","mouse","movie","music","noodle","number","ocean","onion","orange","paint","panda","paper","parade","party","peach","pencil","pepper","phone","piano","picnic","pillow","pizza","plane","planet","plate","pocket","poem","potato","purple","puzzle","rabbit","radio","rain","rice","river","rocket","ruler","salad","scarf","school","shark","sheep","shirt","shoes","shovel","silver","sister","sleep","smart","smile","snake","snow","socks","soup","spider","spoon","spring","stone","storm","story","stream","street","sugar","summer","sweet","swim","table","teacher","throw","thunder","tiger","tomato","train","truck","trumpet","turtle","valley","violin","walk","wallet","watch","water","whale","wheel","white","wind","window","winter","wizard","write","yellow","zebra","zipper","acorn","airport","album","alley","almond","ankle","apron","arrow","attic","aunt","badge","bagel","bakery","balcony","balloon","bank","barn","barrel","basin","beads","beanie","bedroom","beetle","bench","bike","birch","biscuit","block","bloom","blouse","board","boat","bone","book","boots","brain","brake","brass","brick","broom","brush","bubble","bunny","burrito","bush","cabin","cabinet","cable","cactus","cafe","penguin","calf","canal","cannon","cape","card","cargo","carpet","cart","cartoon","cave","cedar","celery","cereal","chain","chalk","cheek","chef","chest","chick","child","chimney","chin","chip","cider","cinema","circle","city","claw","clay","clerk","cliff","cloak","cloth","clown","coach","coast","coat","cocoa","coconut","coffee","coin","cola","collar","color","colt","comb","comic","compass","cork","corn","cotton","couch","cousin","cowboy","crab","cracker","cradle","crane","crate","creek","crisp","crow","crown","crumb","crust","cube","cupcake","curtain","cushion","daisy","dairy","dart","dawn","deck","deer","diamond","dice","dinner","dish","dock","doll","donkey","door","drawer","dress","drink","drum","duck","dusk","dust","earring","earth","easel","elbow","fairy","fang","farm","fawn","feast","fern","ferry","field","film","finger","flag","flake","flame","flare","flash","flask","flint","flood","flour","foam","foil","food","foot","fridge","fries","frog","frost","fruit","fudge","garage","garlic","gecko","giant","gift","ginger","giraffe","girl","globe","glue","goat","gopher","grain","grandma","grandpa","grapes","grass","gravy","grove","hammock","hand","hanger","harp","hawk","haze","head","hedge","helmet","herb","hero","hill","hinge","hive","hobby","hockey","hood","hook","horn","hotel","igloo","insect","ivory","jazz","jelly","jewel","joke","journal","juice","kayak","kettle","king","kite","kitten","kiwi","knob","label","lace","ladybug","lamb","land","lane","lantern","lava","lawn","leaf","lily","lime","linen","lion","lizard","loaf","lobby","loft","logo","lotion","lunch","magic","mail","maple","marble","marina","mask","mast","match","math","medal","menu","metal","meter","mice","milk","mill","mint","mist","mixer","model","mole","month","moon","moose","moss","motel","moth","motor","mouth","muffin","mule","museum","mustard","nacho","nail","napkin","navy","neck","needle","nephew","nest","nickel","niece","night","noise","north","nose","novel","nurse","oasis"];
+window.HW_WORDS_ES = ["ABEJA","ABRIGO","ABUELA","ABUELO","AGUA","ALUMNO","AMIGA","AMIGO","ARAÑA","ÁRBOL","ARENA","ARROZ","AVIÓN","AZÚCAR","AZUL","BAILE","BALLENA","BARCO","BAÑO","BEBÉ","BICI","BLANCO","BOCA","BOLSA","BOSQUE","BOTA","BOTELLA","BRAZO","BUFANDA","CABALLO","CABAÑA","CABEZA","CAFÉ","CAJA","CALLE","CAMA","CAMIÓN","CAMISA","CAMPO","CARA","CARNE","CARRO","CARTA","CASA","CEBOLLA","CENA","CEPILLO","CERDO","CIELO","CINE","CIUDAD","COCINA","COMIDA","CONEJO","CORAZÓN","CORTINA","CUCHARA","CUELLO","CUNA","DEDO","DELFÍN","DIENTE","DINERO","DUCHA","ESCUELA","ESPEJO","FALDA","FAMILIA","FLOR","FRESA","FRIJOL","FRUTA","FUEGO","GALLETA","GALLINA","GATO","GORRA","GRIS","HELADO","HERMANA","HERMANO","HIJA","HIJO","HOJA","HORNO","HOTEL","HUEVO","IGLESIA","JABÓN","JARDÍN","JUEGO","JUGO","LAGO","LÁMPARA","LÁPIZ","LECHE","LEÓN","LIBRO","LIMÓN","LLAVE","LLUVIA","LUNA","MADRE","MAESTRA","MAESTRO","MAÍZ","MANGO","MANO","MANTA","MANZANA","MAÑANA","MELÓN","MERCADO","MESA","MOCHILA","MONO","MORADO","MÚSICA","MUÑECA","NARANJA","NARIZ","NEGRO","NIEVE","NIÑA","NIÑO","NOCHE","NUBE","OÍDO","OLLA","OTOÑO","OVEJA","PADRE","PÁJARO","PALOMA","PAPA","PAPEL","PARQUE","PASTA","PATIO","PATO","PAÑUELO","PELO","PELOTA","PERRO","PIANO","PIEDRA","PIERNA","PISO","PIÑA","PLÁTANO","PLATO","PLAYA","PLAZA","POLLO","POSTRE","PRIMA","PRIMO","PUEBLO","PUENTE","PUERTA","QUESO","RADIO","RANA","RATÓN","RELOJ","ROJO","ROSA","RUEDA","SÁBANA","SALA","SANDÍA","SARTÉN","SEÑOR","SEÑORA","SILLA","SOFÁ","SOPA","SUEÑO","TACO","TARDE","TAZA","TECHO","TIBURÓN","TIENDA","TIERRA","TIGRE","TIJERA","TOALLA","TOMATE","TORTUGA","TREN","VACA","VASO","VENTANA","VERANO","VERDE","VESTIDO","VIAJE","VIENTO","ZAPATO","ÁGUILA","ÁLBUM","ATÚN","BAHÍA","BALÓN","BAÑERA","BASTÓN","BOTÓN","BRÚJULA","BÚHO","CAJÓN","CAPITÁN","CASTAÑA","CICLÓN","DIVÁN","DRAGÓN","FRÍO","FÚTBOL","HALCÓN","IMÁN","JAZMÍN","LÍNEA","MAMÁ","MÁSCARA","MOÑO","NÚMERO","OCÉANO","PATÍN","RAÍZ","SALÓN","SEÑAL","SUÉTER","TRÉBOL","VAGÓN","VOLCÁN","AZAFRÁN","BAÚL","BOLETÍN","CAÑA","CARBÓN","CARTÓN","DÁTIL","DESVÁN","GALERÍA","JABALÍ","MESÓN","MONTAÑA","NÍQUEL","PESTAÑA","REBAÑO","RIÑÓN","ROCÍO","SAÚCO","SILLÓN","TELÓN","TULIPÁN","VIÑA","VIOLÍN","ZÓCALO","ABANICO","ACEITE","ACUARIO","ADORNO","AGENDA","AGOSTO","AJEDREZ","ALDEA","ALTAR","ANCLA","ANILLO","ANIMAL","ANZUELO","APARATO","ARMARIO","AROMA","ARROYO","ARTE","ARTISTA","AULA","AVENA","AVENIDA","BALDE","BANCO","BANDERA","BARBA","BARRIO","BATIDO","BAYAS","BEBIDA","BLUSA","BOLILLO","BOLSO","BOMBERO","BONITO","BORDE","BRISA","BROCHA","BURRO","CABINA","CABRA","CACAO","CACTUS","CADENA","CALDO","CALOR","CAMELLO","CANASTA","CANOA","CAPA","CARPETA","CARRERA","CASCADA","CASCO","CEJA","CENTRO","CEREAL","CEREZA","CHALECO","CHEQUE","CHICLE","CHIVO","CHOZA","CINTA","CIRUELA","CISNE","CLASE","CLAVE","CLIMA","COBRE","COCHE","COCO","COLOR","COMETA","COPA","CORBATA","CORREO","COSTA","CREMA","CRUZ","CUARTO","CUBO","CUENTO","CUERDA","CUERPO","CUEVA","DADO","DALIA","DANZA","DIBUJO","DISCO","DOCTOR","DONA","DRAMA","DULCE","DURAZNO","ENANO","ENERO","EQUIPO","ESCUDO","ESPALDA","ESPINA","ESTADIO","ESTUDIO","FARO","FECHA","FERIA","FIESTA","FIGURA","FILA","FILETE","FINCA","FLECHA","FOCA","FOGATA","FOTO","FUENTE","GAFAS","GANCHO","GRANJA","GRANIZO","GRANO","GRASA","GRILLO","GRUTA","GUANTE","GUISO","HADAS","HAMACA","HARINA","HIELO","HIERBA","HIERRO","HOGAR","HOMBRO","HONGO","HUECO","HUESO","IMAGEN","JARRA","JAULA","JIRAFA","JOYA","JUGUETE","JUNIO","LABIO","LANA","LANZA","LECHUGA","LEONA","LETRA","LIBRETA","LIENZO","LOBO","LOZA","MALETA","MANGA","MANTEL","MAPA","MARZO","MASA","MAYO","MEDIAS","MELENA","METRO","MIEL","MOTOR","MOTO","MUEBLE","MUNDO","MUSEO","NIDO","NIETO","NIEBLA","NOMBRE","NORTE","NOTA","NOVELA","NUEZ","OESTE","OREJA","PALABRA","PALETA","PALMA","PALO","PANAL","PANDA","PAQUETE","PAREJA","PASAJE","PASTEL","PECERA","PECHO","PEDAL","PEINE","PERA","PERLA","PESCA","PIJAMA","PILA","PINO","PISTA","PLUMA","POEMA","POLVO","POZO","PREMIO","PULPO","RAMA","RECETA","REGALO","REGLA","REINA","RELATO","RISA","RITMO","ROPA","ROSADO","RUIDO","RUTA","SABOR","SEDA","SELVA","SIERRA","SIRENA","SOBRE","SOGA","SOMBRA","SONIDO","SUELO","TAMAL","TANQUE","TAPETE","TEATRO","TELA","TENIS","TESORO","TIZA","TORRE","TORTA","TRAJE"];
+// Hidden Word - game engine. Pure logic, no screen code.
+// Used by play.html (inlined by build.js) and by check.js (via require).
+(function (root) {
+  'use strict';
+
+  var HAND_SIZE = 4;
+  var WORDS_SHOWN = 12;
+  var START_POINTS = 6;
+  var WRONG_COST = 2;
+  var RISKY_POINTS = 12;
+  var KEEPER_BONUS = 3;
+
+  var LETTER_COUNTS = {
+    e: 5, a: 5, r: 4, o: 3, l: 3, c: 3, n: 3, i: 3,
+    t: 2, s: 2, h: 2, m: 2, b: 2,
+    d: 1, k: 1, u: 1, g: 1, f: 1, p: 1, y: 1, w: 1, v: 1, j: 1, z: 1
+  };
+  // Spanish deck: 50 cards, weighted to this game's word list. Includes Ñ and Y.
+  // No K, W or X. Accents are not separate cards: A matches Á, U matches Ü.
+  var LETTER_COUNTS_ES = {
+    a: 6, e: 4, o: 4, r: 3, i: 3, n: 3, l: 3,
+    s: 2, c: 2, t: 2, m: 2, p: 2, u: 2,
+    b: 1, d: 1, g: 1, j: 1, h: 1, v: 1, f: 1, z: 1, 'ñ': 2, q: 1, y: 1
+  };
+  // Six special cards mixed into the letter deck when that twist is on.
+  var SPECIAL_MIX = { starts: 2, double: 2, skip: 2 };
+
+  var FOLD_MAP = { á:'a', é:'e', í:'i', ó:'o', ú:'u', ü:'u',
+                   Á:'a', É:'e', Í:'i', Ó:'o', Ú:'u', Ü:'u' };
+
+  function foldLetter(ch) {
+    if (ch == null || ch === '') return '';
+    var c = String(ch).charAt(0);
+    if (FOLD_MAP[c]) return FOLD_MAP[c];
+    c = c.toLowerCase();
+    if (FOLD_MAP[c]) return FOLD_MAP[c];
+    return c;
+  }
+
+  function foldWord(word) {
+    var out = '', i, w = String(word);
+    for (i = 0; i < w.length; i++) out += foldLetter(w.charAt(i));
+    return out;
+  }
+
+  function displayWord(word) {
+    return String(word).toLocaleUpperCase('es');
+  }
+
+  function startsWith(word, letter) {
+    return foldLetter(String(word).charAt(0)) === foldLetter(letter);
+  }
+
+  function sameLetter(a, b) { return foldLetter(a) === foldLetter(b); }
+
+  var _cid = 1;
+  function nextId() { return _cid++; }
+
+  function makeCard(type, letter) {
+    return { id: nextId(), type: type, letter: letter || null };
+  }
+
+  function defaultTwists() {
+    return { specials: false, risky: false, keeperBonus: false };
+  }
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffle(arr, rng) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function nyDate(date) {
+    var d = date || new Date();
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).format(d);
+  }
+
+  function dateSeed(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function buildLetterDeck(rng, withSpecials, counts) {
+    var d = [], used = counts || LETTER_COUNTS;
+    Object.keys(used).forEach(function (l) {
+      for (var i = 0; i < used[l]; i++) d.push(makeCard('letter', l));
+    });
+    if (withSpecials) {
+      var k;
+      for (k = 0; k < SPECIAL_MIX.starts; k++) d.push(makeCard('starts'));
+      for (k = 0; k < SPECIAL_MIX.double; k++) d.push(makeCard('double'));
+      for (k = 0; k < SPECIAL_MIX.skip; k++) d.push(makeCard('skip'));
+    }
+    return shuffle(d, rng);
+  }
+
+  function createGame(opts) {
+    var twists = opts.twists ? {
+      specials: !!opts.twists.specials,
+      risky: !!opts.twists.risky,
+      keeperBonus: !!opts.twists.keeperBonus
+    } : defaultTwists();
+    var mode = opts.mode || 'all';
+    var n = opts.players;
+    var rng = opts.rng;
+    var lang = opts.lang || 'en';
+    var letterCounts = lang === 'es' ? LETTER_COUNTS_ES : LETTER_COUNTS;
+    if (mode === 'daily') {
+      n = 2;
+      var day = opts.dailyDate || nyDate();
+      var seedKey = lang === 'es' ? 'hidden-word-daily-es|' : 'hidden-word-daily|';
+      rng = opts.rng || mulberry32(dateSeed(seedKey + day));
+      var gDaily = {
+        n: n, mode: mode, rng: rng, words: opts.words, twists: twists,
+        scores: [0, 0], roundNo: 0, round: null, keeperSeq: [1],
+        totalRounds: 1, dailyDate: day, lang: lang, letterCounts: letterCounts
+      };
+      return gDaily;
+    }
+    rng = rng || Math.random;
+    var g = {
+      n: n, mode: mode, rng: rng, words: opts.words, twists: twists,
+      scores: [], roundNo: 0, round: null, keeperSeq: [],
+      lang: lang, letterCounts: letterCounts
+    };
+    for (var i = 0; i < n; i++) g.scores.push(0);
+    if (mode === 'all') {
+      for (var r = 0; r < 2 * n; r++) g.keeperSeq.push(r % n);
+    } else {
+      var comps = [];
+      for (var s = 1; s < n; s++) comps.push(s);
+      for (var q = 0; q < 6; q++) g.keeperSeq.push(comps[q % comps.length]);
+    }
+    g.totalRounds = g.keeperSeq.length;
+    return g;
+  }
+
+  function hasLetter(word, l) { return foldWord(word).indexOf(foldLetter(l)) >= 0; }
+
+  function hasDouble(word) {
+    var seen = {}, i, ch, w = foldWord(word);
+    for (i = 0; i < w.length; i++) {
+      ch = w.charAt(i);
+      if (seen[ch]) return true;
+      seen[ch] = 1;
+    }
+    return false;
+  }
+
+  function startRound(g) {
+    var rng = g.rng;
+    var keeper = g.keeperSeq[g.roundNo];
+    var cards = shuffle(g.words, rng).slice(0, WORDS_SHOWN);
+    var r = {
+      keeper: keeper, cards: cards, secret: null,
+      deck: buildLetterDeck(rng, g.twists.specials, g.letterCounts), discard: [],
+      hands: {}, yes: [], no: [], skips: [], wrong: [],
+      out: [], clues: 0, turn: null, status: 'pick',
+      winner: null, keeperBonusAwarded: 0, log: []
+    };
+    g.round = r;
+    g.roundNo++;
+    r.order = [];
+    for (var i = 1; i < g.n; i++) r.order.push((keeper + i) % g.n);
+    r.order.forEach(function (p) { r.hands[p] = []; });
+    r.order.forEach(function (p) { refill(r, p); });
+    r.turn = r.order[0];
+    if (g.mode === 'daily') {
+      // Same secret every time this date is seeded: next value from the same rng.
+      setSecret(r, Math.floor(rng() * WORDS_SHOWN));
+    }
+    return r;
+  }
+
+  function tableCount(r) { return r.yes.length + r.no.length + r.skips.length; }
+
+  function hasClueOnTable(r, kind, letter) {
+    function match(c) {
+      return c.kind === kind && (letter == null || sameLetter(c.letter, letter));
+    }
+    return r.yes.some(match) || r.no.some(match);
+  }
+
+  // True if this card is a dead copy of a clue already on the table (throw it away).
+  function tableHas(r, card) {
+    if (typeof card === 'string') return hasClueOnTable(r, 'has', card);
+    if (card.type === 'letter') return hasClueOnTable(r, 'has', card.letter);
+    if (card.type === 'double') return hasClueOnTable(r, 'double');
+    return false;
+  }
+
+  function drawCard(r, rng) {
+    if (!r.deck.length) {
+      if (!r.discard.length) return null;
+      r.deck = shuffle(r.discard, rng || Math.random);
+      r.discard = [];
+    }
+    return r.deck.length ? r.deck.pop() : null;
+  }
+
+  function refill(r, p) {
+    var h = r.hands[p] || [];
+    var keep = [];
+    h.forEach(function (c) {
+      if (tableHas(r, c)) r.discard.push(c);
+      else keep.push(c);
+    });
+    r.hands[p] = keep;
+    var tries = 0;
+    while (keep.length < HAND_SIZE && tries < 200) {
+      tries++;
+      var c = drawCard(r);
+      if (c === null) break;
+      if (tableHas(r, c)) { r.discard.push(c); continue; }
+      keep.push(c);
+    }
+    return keep;
+  }
+
+  function setSecret(r, idx) {
+    if (r.status !== 'pick') throw new Error('secret already set');
+    if (idx < 0 || idx >= WORDS_SHOWN) throw new Error('bad index');
+    r.secret = idx;
+    r.status = 'play';
+  }
+
+  function clueMatches(word, clue, yes) {
+    if (clue.kind === 'has') {
+      return yes ? hasLetter(word, clue.letter) : !hasLetter(word, clue.letter);
+    }
+    if (clue.kind === 'starts') {
+      return yes ? startsWith(word, clue.letter) : !startsWith(word, clue.letter);
+    }
+    if (clue.kind === 'double') {
+      return yes ? hasDouble(word) : !hasDouble(word);
+    }
+    return true;
+  }
+
+  function isAlive(r, i) {
+    if (r.wrong.indexOf(i) >= 0) return false;
+    var w = r.cards[i], k;
+    for (k = 0; k < r.yes.length; k++) if (!clueMatches(w, r.yes[k], true)) return false;
+    for (k = 0; k < r.no.length; k++) if (!clueMatches(w, r.no[k], false)) return false;
+    return true;
+  }
+
+  function aliveList(r) {
+    var a = [];
+    for (var i = 0; i < WORDS_SHOWN; i++) if (isAlive(r, i)) a.push(i);
+    return a;
+  }
+
+  function truthfulHas(r, letter) { return hasLetter(r.cards[r.secret], letter); }
+  function truthfulStarts(r, letter) { return startsWith(r.cards[r.secret], letter); }
+  function truthfulDouble(r) { return hasDouble(r.cards[r.secret]); }
+  function truthfulAnswer(r, letter) { return truthfulHas(r, letter); }
+
+  function nextPlayer(r) {
+    var idx = r.order.indexOf(r.turn);
+    for (var k = 1; k <= r.order.length; k++) {
+      var p = r.order[(idx + k) % r.order.length];
+      if (r.out.indexOf(p) < 0) { r.turn = p; return p; }
+    }
+    return null;
+  }
+
+  function findInHand(hand, pred) {
+    for (var i = 0; i < hand.length; i++) if (pred(hand[i])) return i;
+    return -1;
+  }
+
+  function placeClue(r, clue, truth) {
+    (truth ? r.yes : r.no).push(clue);
+    r.clues = tableCount(r);
+  }
+
+  function askLetter(g, p, letter, answer) {
+    var r = g.round;
+    if (r.status !== 'play' || r.turn !== p) throw new Error('not your turn');
+    var hand = r.hands[p];
+    if (hasClueOnTable(r, 'has', letter)) throw new Error('letter already on the table');
+    var i = findInHand(hand, function (c) {
+      return c.type === 'letter' && c.letter === letter;
+    });
+    if (i < 0) throw new Error('card not in hand');
+    var truth = truthfulHas(r, letter);
+    if (answer !== undefined && answer !== truth) throw new Error('Keeper must answer truthfully');
+    var card = hand.splice(i, 1)[0];
+    placeClue(r, { id: card.id, kind: 'has', letter: foldLetter(letter) }, truth);
+    nextPlayer(r);
+    return { answer: truth, alive: aliveList(r), clue: 'has' };
+  }
+
+  function askStarts(g, p, letter, answer) {
+    var r = g.round;
+    if (r.status !== 'play' || r.turn !== p) throw new Error('not your turn');
+    if (!g.twists.specials) throw new Error('specials are off');
+    var hand = r.hands[p];
+    var si = findInHand(hand, function (c) { return c.type === 'starts'; });
+    var li = findInHand(hand, function (c) { return c.type === 'letter' && c.letter === letter; });
+    if (si < 0) throw new Error('no Starts With card in hand');
+    if (li < 0) throw new Error('letter not in hand');
+    if (hasClueOnTable(r, 'starts', letter)) throw new Error('that start letter was already asked');
+    var truth = truthfulStarts(r, letter);
+    if (answer !== undefined && answer !== truth) throw new Error('Keeper must answer truthfully');
+    var letterCard = hand[li], startCard = hand[si];
+    // Remove the higher index first so the lower index stays valid.
+    if (si > li) { hand.splice(si, 1); hand.splice(li, 1); }
+    else { hand.splice(li, 1); hand.splice(si, 1); }
+    r.discard.push(letterCard);
+    placeClue(r, { id: startCard.id, kind: 'starts', letter: foldLetter(letter) }, truth);
+    nextPlayer(r);
+    return { answer: truth, alive: aliveList(r), clue: 'starts' };
+  }
+
+  function askDouble(g, p, answer) {
+    var r = g.round;
+    if (r.status !== 'play' || r.turn !== p) throw new Error('not your turn');
+    if (!g.twists.specials) throw new Error('specials are off');
+    var hand = r.hands[p];
+    var i = findInHand(hand, function (c) { return c.type === 'double'; });
+    if (i < 0) throw new Error('no Double Letter card in hand');
+    if (hasClueOnTable(r, 'double')) throw new Error('Double Letter already asked');
+    var truth = truthfulDouble(r);
+    if (answer !== undefined && answer !== truth) throw new Error('Keeper must answer truthfully');
+    var card = hand.splice(i, 1)[0];
+    placeClue(r, { id: card.id, kind: 'double', letter: null }, truth);
+    nextPlayer(r);
+    return { answer: truth, alive: aliveList(r), clue: 'double' };
+  }
+
+  function playSkip(g, p) {
+    var r = g.round;
+    if (r.status !== 'play' || r.turn !== p) throw new Error('not your turn');
+    if (!g.twists.specials) throw new Error('specials are off');
+    var hand = r.hands[p];
+    var i = findInHand(hand, function (c) { return c.type === 'skip'; });
+    if (i < 0) throw new Error('no Skip card in hand');
+    var card = hand.splice(i, 1)[0];
+    r.skips.push({ id: card.id, kind: 'skip', letter: null });
+    r.clues = tableCount(r);
+    var drawn = [];
+    var tries = 0;
+    while (drawn.length < 2 && tries < 200) {
+      tries++;
+      var c = drawCard(r);
+      if (c === null) break;
+      if (tableHas(r, c)) { r.discard.push(c); continue; }
+      hand.push(c);
+      drawn.push(c);
+    }
+    nextPlayer(r);
+    return { drawn: drawn, clues: r.clues };
+  }
+
+  function guess(g, p, idx) {
+    var r = g.round;
+    if (r.status !== 'play' || r.turn !== p) throw new Error('not your turn');
+    if (!isAlive(r, idx)) throw new Error('that word is already ruled out');
+    if (idx === r.secret) {
+      var pts = (g.twists.risky && tableCount(r) === 0) ? RISKY_POINTS : Math.max(1, START_POINTS - tableCount(r));
+      g.scores[p] += pts;
+      r.winner = p; r.status = 'done';
+      return { correct: true, points: pts };
+    }
+    r.wrong.push(idx);
+    if (g.mode === 'daily') {
+      // Solo daily: a wrong guess flips the word, but you keep playing.
+      return { correct: false, points: 0, stay: true };
+    }
+    r.out.push(p);
+    g.scores[p] -= WRONG_COST;
+    g.scores[r.keeper] += WRONG_COST;
+    if (r.out.length === r.order.length) {
+      r.status = 'done'; r.winner = null;
+      if (g.twists.keeperBonus) {
+        g.scores[r.keeper] += KEEPER_BONUS;
+        r.keeperBonusAwarded = KEEPER_BONUS;
+      }
+    } else nextPlayer(r);
+    return { correct: false, points: -WRONG_COST };
+  }
+
+  function beginTurn(r, p) { return refill(r, p); }
+
+  function splitSize(aliveWords, pred) {
+    var y = 0;
+    aliveWords.forEach(function (w) { if (pred(w)) y++; });
+    return Math.max(y, aliveWords.length - y);
+  }
+
+  function letterOf(c) { return c.type === 'letter' ? c.letter : null; }
+
+  // Computer player. style.guessAt: guess when this many words or fewer remain.
+  function botChoose(g, p, style) {
+    var r = g.round, rng = g.rng;
+    var alive = aliveList(r);
+    var hand = (r.hands[p] || []).filter(function (c) { return !tableHas(r, c); });
+    var words = alive.map(function (i) { return r.cards[i]; });
+    var guessAt = style && style.guessAt != null ? style.guessAt : 2;
+
+    // A first-turn 1-in-12 guess is a poor bet even for 12 points; never open that way.
+    // If only one word is left, or no cards are left to play, guess.
+    if (alive.length <= 1 || !hand.length) {
+      return { type: 'guess', idx: alive[Math.floor(rng() * alive.length)] };
+    }
+    if (alive.length <= guessAt && tableCount(r) > 0) {
+      return { type: 'guess', idx: alive[Math.floor(rng() * alive.length)] };
+    }
+    // With the risky twist, a 50-50 with nothing on the table is worth taking (EV is +5).
+    if (g.twists.risky && tableCount(r) === 0 && alive.length <= 2) {
+      return { type: 'guess', idx: alive[Math.floor(rng() * alive.length)] };
+    }
+
+    var best = null, bestSize = alive.length, bestCost = 99;
+    function consider(size, cost, move) {
+      if (size >= alive.length) return;
+      // Prefer a tighter split; if tied, prefer the cheaper card (a letter over a special).
+      if (size < bestSize || (size === bestSize && cost < bestCost)) {
+        bestSize = size; bestCost = cost; best = move;
+      }
+    }
+
+    hand.forEach(function (c) {
+      if (c.type === 'letter') {
+        var L = c.letter;
+        if (hasClueOnTable(r, 'has', L)) return;
+        consider(splitSize(words, function (w) { return hasLetter(w, L); }), 1, { type: 'ask', letter: L });
+      }
+    });
+
+    if (g.twists.specials) {
+      var hasStarts = hand.some(function (c) { return c.type === 'starts'; });
+      var hasDbl = hand.some(function (c) { return c.type === 'double'; }) && !hasClueOnTable(r, 'double');
+      var hasSkip = hand.some(function (c) { return c.type === 'skip'; });
+      if (hasStarts) {
+        var used = {};
+        hand.forEach(function (c) {
+          if (c.type !== 'letter') return;
+          var L = c.letter;
+          if (used[L] || hasClueOnTable(r, 'starts', L)) return;
+          used[L] = 1;
+          consider(splitSize(words, function (w) { return startsWith(w, L); }), 1, { type: 'starts', letter: L });
+        });
+      }
+      if (hasDbl) {
+        consider(splitSize(words, hasDouble), 1, { type: 'double' });
+      }
+      // Skip only when nothing else splits the list and a few words remain.
+      if (hasSkip && best === null && alive.length > 3) {
+        best = { type: 'skip' };
+      }
+    }
+
+    if (best === null) {
+      if (alive.length <= 3) return { type: 'guess', idx: alive[Math.floor(rng() * alive.length)] };
+      var letters = hand.filter(function (c) { return c.type === 'letter'; });
+      if (letters.length) {
+        var burn = letters[Math.floor(rng() * letters.length)];
+        return { type: 'ask', letter: burn.letter };
+      }
+      if (hand.some(function (c) { return c.type === 'skip'; })) return { type: 'skip' };
+      if (hand.some(function (c) { return c.type === 'double'; })) return { type: 'double' };
+      return { type: 'guess', idx: alive[Math.floor(rng() * alive.length)] };
+    }
+    return best;
+  }
+
+  function roundDone(g) { return g.round.status === 'done'; }
+  function gameDone(g) { return g.roundNo >= g.totalRounds && g.round && g.round.status === 'done'; }
+
+  function winners(g) {
+    var m = Math.max.apply(null, g.scores), w = [];
+    g.scores.forEach(function (s, i) { if (s === m) w.push(i); });
+    return w;
+  }
+
+  function isSpecial(card) { return card && card.type && card.type !== 'letter'; }
+
+  var api = {
+    HAND_SIZE: HAND_SIZE, WORDS_SHOWN: WORDS_SHOWN, START_POINTS: START_POINTS,
+    WRONG_COST: WRONG_COST, RISKY_POINTS: RISKY_POINTS, KEEPER_BONUS: KEEPER_BONUS,
+    LETTER_COUNTS: LETTER_COUNTS, LETTER_COUNTS_ES: LETTER_COUNTS_ES, SPECIAL_MIX: SPECIAL_MIX,
+    mulberry32: mulberry32, shuffle: shuffle, buildLetterDeck: buildLetterDeck,
+    nyDate: nyDate, dateSeed: dateSeed, defaultTwists: defaultTwists,
+    createGame: createGame, startRound: startRound, setSecret: setSecret,
+    beginTurn: beginTurn, askLetter: askLetter, askStarts: askStarts,
+    askDouble: askDouble, playSkip: playSkip, guess: guess, botChoose: botChoose,
+    aliveList: aliveList, isAlive: isAlive, tableHas: tableHas, tableCount: tableCount,
+    truthfulAnswer: truthfulAnswer, truthfulHas: truthfulHas,
+    truthfulStarts: truthfulStarts, truthfulDouble: truthfulDouble,
+    hasDouble: hasDouble, hasLetter: hasLetter, hasClueOnTable: hasClueOnTable,
+    foldLetter: foldLetter, foldWord: foldWord, displayWord: displayWord, startsWith: startsWith,
+    roundDone: roundDone, gameDone: gameDone, winners: winners, isSpecial: isSpecial
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.HW = api;
+})(typeof window !== 'undefined' ? window : this);
+
+// UI strings for Hidden Word / Palabra Oculta. Used by play.html (inlined by build.js).
+window.HW_I18N = {
+en: {
+  title: 'Hidden Word',
+  howToPlay: 'How to play',
+  start: 'Start game',
+  playAgain: 'Play again',
+  changeSettings: 'Change settings',
+  nextRound: 'Next round',
+  seeResult: 'See final result',
+  gotIt: 'Got it',
+  cancel: 'Cancel',
+  intro: 'Find the hidden word. Play against the computer, or try the daily game. Nothing is saved or sent anywhere',
+  introDaily: ' except a best and streak on this device',
+  howPlay: 'How do you want to play?',
+  modeAll: 'Everyone takes turns as Keeper, including me',
+  modeGuess: 'Computer is always the Keeper (I only guess)',
+  modeDaily: 'Daily game — just me, same puzzle for everyone today',
+  nPlayers: 'Number of players (you + computers)',
+  twistsTitle: 'Optional twists',
+  twistsHelp: 'Leave them off to play with the usual rules. Turn one or more on to try them.',
+  specialsTitle: 'Special cards',
+  specialsHelp: 'Six special cards in the letter deck: Starts With, Double Letter, and Skip.',
+  riskyTitle: 'Risky guess',
+  riskyHelp: 'Guess before any card is on the table: 12 points if you are right, 2 points to the Keeper if you are wrong.',
+  bonusTitle: 'Keeper bonus',
+  bonusHelp: 'If everyone is out and nobody found the word, the Keeper gets 3 extra points.',
+  names: ['You','Ada','Ben','Cy'],
+  gender: ['m','f','m','m'],
+  keeper: 'Keeper',
+  keeperF: 'Keeper',
+  outRound: 'Out this round',
+  theirTurn: 'Their turn',
+  yourTurnTag: 'Your turn',
+  clues: 'Clues',
+  cluesTag: 'cards on the table',
+  yes: 'Yes',
+  no: 'No',
+  noneYet: 'none yet',
+  skipsPlayed: 'Skip cards played:',
+  startsTiny: 'Starts',
+  startsWith: 'Starts<br>with',
+  doubleTiny: 'Double',
+  doubleLetter: 'Double<br>letter',
+  skip: 'Skip',
+  youAreKeeper: 'You are the Keeper this round. Tap the word you will keep secret.',
+  dailyHidden: "Today's word is hidden. Find it with as few cards as you can.",
+  isKeeper: '{name} is {role} and has chosen a secret word.',
+  yourTurn: 'Your turn. Play a card from your hand, or tap a word to guess.',
+  yourTurnDaily: 'Your turn. Play a card, or tap a word to guess.',
+  thinking: '{name} is thinking…',
+  askStarts: '{name} asks: does the word start with {letter}?',
+  askDouble: '{name} asks: does the word have any letter twice?',
+  askHas: '{name} asks: does the word have the letter {letter}?',
+  confirmHas: 'Ask: does it have {letter}?',
+  confirmStarts: 'Ask: does it start with {letter}?',
+  confirmDouble: 'Ask: does it have any letter twice?',
+  confirmSkip: 'Skip this question and draw 2',
+  confirmGuess: 'Guess #{n} {word}',
+  pickStartsLetter: 'Starts With: now pick a letter from your hand.',
+  handHint: 'Ruled-out words flip face down. Pick a card or a word.',
+  ansHasYes: 'YES, it has {letter}',
+  ansHasNo: 'NO, it does not',
+  ansStartsYes: 'YES, it starts with {letter}',
+  ansStartsNo: 'NO, it does not',
+  ansDoubleYes: 'YES, a letter appears twice',
+  ansDoubleNo: 'NO, each letter is different',
+  ansHint: 'Answer truthfully. The app checks.',
+  notQuite: 'Not quite. Look at your secret word again, then answer.',
+  secretChosen: 'Secret word chosen. Keep it to yourself!',
+  yourSecret: 'Your secret word: #{n} {word}',
+  secretTag: 'Secret',
+  askedHasYes: 'YES — the word has the letter {letter}.',
+  askedHasNo: 'NO — the word does not have the letter {letter}.',
+  askedStartsYes: 'YES — the word starts with {letter}.',
+  askedStartsNo: 'NO — the word does not start with {letter}.',
+  askedDoubleYes: 'YES — the word has a letter that appears twice.',
+  askedDoubleNo: 'NO — the word has no letter twice.',
+  playedSkip: '{name} played Skip and drew two cards.',
+  youPlayedSkip: 'You played Skip and drew two cards.',
+  guessRight: '{name} guessed #{n} {word} — right! +{pts} points.',
+  guessWrongStay: 'Not that one. #{n} {word} is flipped down. Keep going.',
+  guessWrongOut: '{name} guessed #{n} {word} — wrong. {name} is out (−{cost}, Keeper +{cost}).',
+  guessStayMsg: 'Not {word}. That card is out. Play a letter, or guess again.',
+  foundIn: 'Found in {n} clue{s}. The word was #{num} {word}.',
+  theWordWas: 'The word was #{num} {word}.',
+  allOut: 'Everyone is out. The word was #{num} {word}.{bonus}',
+  keeperAlso: ' The Keeper also gets +{n}.',
+  foundIt: '{name} found it: #{num} {word}.',
+  thisRound: '{n} this round',
+  dailyLine: 'Daily game · {date}',
+  practice: 'practice',
+  roundLine: 'Round {a} of {b} · Keeper: {name}',
+  gameOver: 'Game over',
+  winner: 'Winner: {name}',
+  tie: 'Tie for first: {name}',
+  thisTime: 'This time',
+  yourBest: 'Your best',
+  streak: 'Streak',
+  fewestClues: 'fewest clues',
+  days: 'days',
+  day: 'day',
+  today: 'Today',
+  nyDate: 'New York date',
+  alreadyToday: 'You already finished today, in {n} clue{s}. You can play again for practice; it will not change your best or streak.',
+  rulesIntro: 'One word out of 12 is the secret. Find it before the others do.',
+  rules1: 'The <b>Keeper</b> secretly picks one of the 12 words and answers questions truthfully.',
+  rules2: 'On your turn do <b>one</b> thing: play a card from your hand, <b>or guess</b> a word.',
+  rules3: 'A letter card asks “does it have this letter?” The card goes in the Yes row or the No row. Words that cannot be the answer flip face down.',
+  rules4: 'A right guess scores <b>6 minus the cards on the table</b> (at least 1). The round ends.',
+  rules5: 'A wrong guess puts you out for the round and costs you <b>2 points</b>, which go to the Keeper.',
+  rules6: 'Everyone is Keeper twice. Most points wins.',
+  rulesDaily: 'In the daily game, everyone gets the same 12 words and secret. Find it with as few cards as you can. A wrong guess flips that word, and you keep playing.',
+  rulesSpecials: '<b>Special cards:</b> Starts With asks about the first letter (play it with a letter from your hand). Double Letter asks whether any letter appears twice. Skip draws 2 cards and asks nothing. Each special card on the table counts toward the score, like a letter card.',
+  rulesRisky: '<b>Risky guess:</b> a right guess with no cards on the table scores 12. A wrong guess still costs 2.',
+  rulesBonus: '<b>Keeper bonus:</b> if everyone is out and nobody found the word, the Keeper gets 3 extra points.'
+},
+es: {
+  title: 'Palabra Oculta',
+  howToPlay: 'Cómo se juega',
+  start: 'Empezar',
+  playAgain: 'Jugar de nuevo',
+  changeSettings: 'Cambiar opciones',
+  nextRound: 'Siguiente ronda',
+  seeResult: 'Ver el resultado',
+  gotIt: 'Entendido',
+  cancel: 'Cancelar',
+  intro: 'Encuentra la palabra oculta. Juega contra la computadora o arma la partida diaria. No se envía ni se guarda nada en internet',
+  introDaily: ', salvo tu mejor marca y tu racha en este aparato',
+  howPlay: '¿Cómo quieres jugar?',
+  modeAll: 'Todos somos guardianes por turno, yo también',
+  modeGuess: 'La computadora es siempre la guardiana (yo solo adivino)',
+  modeDaily: 'Partida diaria: solo yo, el mismo desafío para todos hoy',
+  nPlayers: 'Número de jugadores (tú y las computadoras)',
+  twistsTitle: 'Variantes opcionales',
+  twistsHelp: 'Déjalas apagadas para jugar con las reglas de siempre. Enciende las que quieras probar.',
+  specialsTitle: 'Cartas especiales',
+  specialsHelp: 'Seis cartas especiales en el mazo de letras: Empieza con, Letra doble y Pasa.',
+  riskyTitle: 'Adivinanza arriesgada',
+  riskyHelp: 'Si adivinas antes de que haya cartas en la mesa: 12 puntos si aciertas, 2 puntos para el guardián si te equivocas.',
+  bonusTitle: 'Bonificación del guardián',
+  bonusHelp: 'Si todos quedan fuera y nadie encontró la palabra, el guardián gana 3 puntos más.',
+  names: ['Tú','Ana','Beto','Ciro'],
+  gender: ['m','f','m','m'],
+  keeper: 'Guardián',
+  keeperF: 'Guardiana',
+  outRound: 'Fuera en esta ronda',
+  theirTurn: 'Le toca',
+  yourTurnTag: 'Te toca',
+  clues: 'Pistas',
+  cluesTag: 'cartas en la mesa',
+  yes: 'Sí',
+  no: 'No',
+  noneYet: 'ninguna aún',
+  skipsPlayed: 'Cartas Pasa jugadas:',
+  startsTiny: 'Empieza',
+  startsWith: 'Empieza<br>con',
+  doubleTiny: 'Doble',
+  doubleLetter: 'Letra<br>doble',
+  skip: 'Pasa',
+  youAreKeeper: 'Eres el guardián en esta ronda. Toca la palabra que vas a guardar en secreto.',
+  dailyHidden: 'Hoy la palabra está oculta. Encuéntrala con la menor cantidad de cartas que puedas.',
+  isKeeper: '{name} es {role} y ya eligió una palabra secreta.',
+  yourTurn: 'Te toca. Juega una carta de tu mano o toca una palabra para adivinar.',
+  yourTurnDaily: 'Te toca. Juega una carta o toca una palabra para adivinar.',
+  thinking: '{name} está pensando…',
+  askStarts: '{name} pregunta: ¿la palabra empieza con {letter}?',
+  askDouble: '{name} pregunta: ¿alguna letra aparece dos veces?',
+  askHas: '{name} pregunta: ¿la palabra tiene la letra {letter}?',
+  confirmHas: 'Preguntar: ¿tiene {letter}?',
+  confirmStarts: 'Preguntar: ¿empieza con {letter}?',
+  confirmDouble: 'Preguntar: ¿alguna letra aparece dos veces?',
+  confirmSkip: 'Pasar esta pregunta y robar 2',
+  confirmGuess: 'Adivinar la #{n} {word}',
+  pickStartsLetter: 'Empieza con: ahora elige una letra de tu mano.',
+  handHint: 'Las palabras descartadas se voltean. Elige una carta o una palabra.',
+  ansHasYes: 'SÍ, tiene {letter}',
+  ansHasNo: 'NO, no la tiene',
+  ansStartsYes: 'SÍ, empieza con {letter}',
+  ansStartsNo: 'NO, no empieza con esa letra',
+  ansDoubleYes: 'SÍ, una letra aparece dos veces',
+  ansDoubleNo: 'NO, ninguna letra se repite',
+  ansHint: 'Responde con la verdad. El juego lo comprueba.',
+  notQuite: 'No es así. Mira otra vez tu palabra secreta y responde.',
+  secretChosen: 'Palabra secreta elegida. ¡No la digas!',
+  yourSecret: 'Tu palabra secreta: #{n} {word}',
+  secretTag: 'Secreto',
+  askedHasYes: 'SÍ: la palabra tiene la letra {letter}.',
+  askedHasNo: 'NO: la palabra no tiene la letra {letter}.',
+  askedStartsYes: 'SÍ: la palabra empieza con {letter}.',
+  askedStartsNo: 'NO: la palabra no empieza con {letter}.',
+  askedDoubleYes: 'SÍ: una letra aparece dos veces en la palabra.',
+  askedDoubleNo: 'NO: ninguna letra se repite en la palabra.',
+  playedSkip: '{name} jugó Pasa y robó dos cartas.',
+  youPlayedSkip: 'Jugaste Pasa y robaste dos cartas.',
+  guessRight: '{name} adivinó la #{n} {word}: ¡correcto! +{pts} puntos.',
+  guessWrongStay: 'No es esa. La #{n} {word} queda boca abajo. Sigue.',
+  guessWrongOut: '{name} adivinó la #{n} {word}: no es. {name} queda fuera (−{cost}, el guardián +{cost}).',
+  guessStayMsg: 'No es {word}. Esa carta queda fuera. Juega una letra o vuelve a adivinar.',
+  foundIn: 'Encontrada en {n} pista{s}. La palabra era la #{num} {word}.',
+  theWordWas: 'La palabra era la #{num} {word}.',
+  allOut: 'Todos quedaron fuera. La palabra era la #{num} {word}.{bonus}',
+  keeperAlso: ' El guardián también gana +{n}.',
+  foundIt: '{name} la encontró: #{num} {word}.',
+  thisRound: '{n} en esta ronda',
+  dailyLine: 'Partida diaria · {date}',
+  practice: 'práctica',
+  roundLine: 'Ronda {a} de {b} · {role}: {name}',
+  gameOver: 'Fin de la partida',
+  winner: 'Ganó: {name}',
+  tie: 'Empate en el primer lugar: {name}',
+  thisTime: 'Esta vez',
+  yourBest: 'Tu mejor',
+  streak: 'Racha',
+  fewestClues: 'menos pistas',
+  days: 'días',
+  day: 'día',
+  today: 'Hoy',
+  nyDate: 'fecha de Nueva York',
+  alreadyToday: 'Hoy ya terminaste, en {n} pista{s}. Puedes volver a jugar de práctica; no cambia tu mejor marca ni tu racha.',
+  rulesIntro: 'Una de las 12 palabras es la secreta. Encuéntrala antes que los demás.',
+  rules1: 'El <b>guardián</b> elige en secreto una de las 12 palabras y responde con la verdad.',
+  rules2: 'En tu turno haz <b>una</b> sola cosa: juega una carta de tu mano <b>o adivina</b> una palabra.',
+  rules3: 'Una carta de letra pregunta «¿tiene esta letra?». La carta va a la fila Sí o a la fila No. Las palabras que ya no pueden ser la respuesta se voltean.',
+  rules4: 'Si aciertas, ganas <b>6 menos las cartas que hay en la mesa</b> (como mínimo 1). Se acaba la ronda.',
+  rules5: 'Si te equivocas, quedas fuera en esa ronda y pierdes <b>2 puntos</b>, que van al guardián.',
+  rules6: 'Cada persona es guardián dos veces. Gana quien tenga más puntos.',
+  rulesDaily: 'En la partida diaria, todos reciben las mismas 12 palabras y la misma palabra secreta. Encuéntrala con la menor cantidad de cartas que puedas. Si te equivocas, esa palabra se voltea y sigues jugando.',
+  rulesSpecials: '<b>Cartas especiales:</b> Empieza con pregunta por la primera letra (se juega junto con una letra de tu mano). Letra doble pregunta si alguna letra aparece dos veces. Pasa roba 2 cartas y no hace ninguna pregunta. Cada carta especial en la mesa cuenta para el puntaje, como una carta de letra.',
+  rulesRisky: '<b>Adivinanza arriesgada:</b> si aciertas cuando no hay cartas en la mesa, ganas 12. Si te equivocas, igual pagas 2.',
+  rulesBonus: '<b>Bonificación del guardián:</b> si todos quedan fuera y nadie encontró la palabra, el guardián gana 3 puntos más.'
+}
+};
+
+</script>
+<script>
+(function(){
+'use strict';
+var HW = window.HW;
+var I18N = window.HW_I18N;
+var STYLES = [null,{guessAt:2},{guessAt:1},{guessAt:2}];
+var LANG_KEY = 'hiddenword-lang-v1';
+var CFG_KEY = 'hiddenword-cfg-v1';
+var app = document.getElementById('app');
+var cfg = {players:3, mode:'all', lang:'en', twists:{specials:false, risky:false, keeperBonus:false}};
+try{
+  var savedLang=localStorage.getItem(LANG_KEY);
+  var saved=JSON.parse(localStorage.getItem(CFG_KEY)||'{}');
+  if(saved.players===2||saved.players===3||saved.players===4) cfg.players=saved.players;
+  if(saved.mode==='all'||saved.mode==='guess'||saved.mode==='daily') cfg.mode=saved.mode;
+  if(saved.lang==='es'||saved.lang==='en') cfg.lang=saved.lang;
+  else if(savedLang==='es'||savedLang==='en') cfg.lang=savedLang;
+  if(saved.twists && typeof saved.twists==='object'){
+    ['specials','risky','keeperBonus'].forEach(function(k){
+      if(typeof saved.twists[k]==='boolean') cfg.twists[k]=saved.twists[k];
+    });
+  }
+}catch(e){}
+var G = null, ui = null, timer = null, showRules = false, pendingFlip = [];
+
+function tr(key, vars){
+  var pack=I18N[cfg.lang]||I18N.en;
+  var s=pack[key]; if(s==null) s=(I18N.en[key]||key);
+  if(vars) s=String(s).replace(/\{(\w+)\}/g,function(_,k){ return vars[k]!=null?vars[k]:''; });
+  return s;
+}
+function names(){ return (I18N[cfg.lang]||I18N.en).names; }
+function gender(i){ return ((I18N[cfg.lang]||I18N.en).gender||[])[i]||'m'; }
+function roleWord(i){ return gender(i)==='f'?tr('keeperF'):tr('keeper'); }
+function keeperPhrase(i){ return cfg.lang==='es' ? (gender(i)==='f'?'la guardiana':'el guardián') : 'the Keeper'; }
+function dailyKey(){ return 'hiddenword-daily-v1'+(cfg.lang==='es'?'-es':''); }
+function wordList(){ return cfg.lang==='es' ? (window.HW_WORDS_ES||[]) : (window.HW_WORDS||[]); }
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function up(s){return HW.displayWord(s);}
+function R(){return G.round;}
+function later(fn,ms){clearTimeout(timer);timer=setTimeout(fn,ms);}
+function say(text){ui.log.unshift(text);if(ui.log.length>5)ui.log.pop();}
+function twistsOn(){return !!(cfg.twists.specials||cfg.twists.risky||cfg.twists.keeperBonus);}
+
+function loadDaily(){try{return JSON.parse(localStorage.getItem(dailyKey())||'{}');}catch(e){return {};}}
+function saveDaily(d){try{localStorage.setItem(dailyKey(),JSON.stringify(d));}catch(e){}}
+function saveLang(lang){try{localStorage.setItem(LANG_KEY,lang);}catch(e){}}
+function saveCfg(){
+  try{
+    localStorage.setItem(CFG_KEY, JSON.stringify({
+      players:cfg.players, mode:cfg.mode, lang:cfg.lang,
+      twists:{specials:!!cfg.twists.specials, risky:!!cfg.twists.risky, keeperBonus:!!cfg.twists.keeperBonus}
+    }));
+    localStorage.setItem(LANG_KEY, cfg.lang);
+  }catch(e){}
+}
+function prevDate(s){
+  var p=s.split('-').map(Number);
+  var d=new Date(Date.UTC(p[0],p[1]-1,p[2]));
+  d.setUTCDate(d.getUTCDate()-1);
+  return d.toISOString().slice(0,10);
+}
+function recordDaily(clues){
+  var today=G.dailyDate, data=loadDaily();
+  if(data.lastDate===today && data.official){ ui.practice=true; return data; }
+  var streak=1;
+  if(data.streakDate===prevDate(today)) streak=(data.streak||0)+1;
+  data.lastDate=today; data.lastClues=clues; data.official=true; data.streak=streak; data.streakDate=today;
+  if(data.bestClues==null || clues<data.bestClues) data.bestClues=clues;
+  if(!data.bestStreak || streak>data.bestStreak) data.bestStreak=streak;
+  saveDaily(data);
+  ui.practice=false;
+  return data;
+}
+
+function newGame(){
+  clearTimeout(timer);
+  var opts={players:cfg.players, mode:cfg.mode, words:wordList(), twists:cfg.twists, lang:cfg.lang};
+  G=HW.createGame(opts);
+  ui={sel:null, msg:'', log:[], phase:'', deltas:null, prevAlive:null, practice:false, daily:null, ask:null, dealing:false};
+  if(G.mode==='daily' && loadDaily().lastDate===G.dailyDate && loadDaily().official) ui.practice=true;
+  beginRound();
+}
+
+function reduceMotion(){
+  try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; }
+}
+function beginRound(){
+  G.startScores=G.scores.slice();
+  HW.startRound(G);
+  ui.sel=null; ui.deltas=null; ui.log=[]; ui.prevAlive=null; ui.ask=null;
+  ui.dealing=!reduceMotion();
+  if(R().keeper===0 && R().status==='pick'){
+    ui.phase='pick';
+    ui.msg=tr('youAreKeeper');
+    render();
+    if(ui.dealing) later(function(){ ui.dealing=false; if(G) render(); }, 1300);
+  } else {
+    if(R().status==='pick') HW.setSecret(R(), Math.floor(Math.random()*HW.WORDS_SHOWN));
+    if(G.mode==='daily') ui.msg=tr('dailyHidden');
+    else ui.msg=tr('isKeeper',{name:names()[R().keeper], role:keeperPhrase(R().keeper)});
+    if(ui.dealing){
+      ui.phase='deal';
+      render();
+      later(function(){ ui.dealing=false; if(G) startTurn(); }, 1300);
+    } else startTurn();
+  }
+}
+
+function startTurn(){
+  var r=R();
+  if(r.status==='done') return endRound();
+  var p=r.turn;
+  HW.beginTurn(r,p);
+  if(p===0){
+    ui.phase='human'; ui.sel=null;
+    if(G.mode==='daily') ui.msg=tr('yourTurnDaily');
+    else ui.msg=tr('yourTurn');
+    render();
+  } else {
+    ui.phase='bot';
+    ui.msg=tr('thinking',{name:names()[p]});
+    render();
+    later(botMove,900);
+  }
+}
+
+function applyBotAsk(p, kind, letter, truthFn, playFn){
+  var r=R();
+  if(r.keeper===0){
+    ui.phase='answer'; ui.ask={p:p, kind:kind, letter:letter};
+    if(kind==='starts') ui.msg=tr('askStarts',{name:names()[p], letter:up(letter)});
+    else if(kind==='double') ui.msg=tr('askDouble',{name:names()[p]});
+    else ui.msg=tr('askHas',{name:names()[p], letter:up(letter)});
+    render();
+    return;
+  }
+  var ans=playFn();
+  logAsk(p, kind, letter, ans.answer);
+  afterMove();
+}
+
+function logAsk(p, kind, letter, answer){
+  if(kind==='starts') say(tr(answer?'askedStartsYes':'askedStartsNo',{letter:up(letter)}));
+  else if(kind==='double') say(tr(answer?'askedDoubleYes':'askedDoubleNo'));
+  else say(tr(answer?'askedHasYes':'askedHasNo',{letter:up(letter)}));
+}
+
+function botMove(){
+  var r=R(), p=r.turn;
+  var mv=HW.botChoose(G,p,STYLES[p]||{guessAt:2});
+  if(mv.type==='ask'){
+    applyBotAsk(p,'has',mv.letter,HW.truthfulHas,function(){return HW.askLetter(G,p,mv.letter);});
+  } else if(mv.type==='starts'){
+    applyBotAsk(p,'starts',mv.letter,HW.truthfulStarts,function(){return HW.askStarts(G,p,mv.letter);});
+  } else if(mv.type==='double'){
+    applyBotAsk(p,'double',null,HW.truthfulDouble,function(){return HW.askDouble(G,p);});
+  } else if(mv.type==='skip'){
+    HW.playSkip(G,p);
+    say(tr('playedSkip',{name:names()[p]}));
+    afterMove();
+  } else {
+    doGuess(p,mv.idx);
+  }
+}
+
+function doGuess(p,idx){
+  var r=R(), w=up(r.cards[idx]);
+  var res=HW.guess(G,p,idx);
+  if(res.correct){
+    say(tr('guessRight',{name:names()[p], n:idx+1, word:w, pts:res.points}));
+  } else if(res.stay){
+    say(tr('guessWrongStay',{n:idx+1, word:w}));
+  } else {
+    say(tr('guessWrongOut',{name:names()[p], n:idx+1, word:w, cost:HW.WRONG_COST}));
+  }
+  if(res.stay){
+    ui.sel=null; ui.phase='human';
+    ui.msg=tr('guessStayMsg',{word:w});
+    render();
+    return;
+  }
+  afterMove();
+}
+
+function afterMove(){
+  ui.sel=null; ui.ask=null;
+  if(R().status==='done') return endRound();
+  startTurn();
+}
+
+function endRound(){
+  var r=R();
+  ui.deltas=G.scores.map(function(s,i){return s-G.startScores[i];});
+  ui.phase='roundEnd';
+  if(G.mode==='daily'){
+    if(r.winner===0){
+      ui.daily=recordDaily(r.clues);
+      ui.msg=tr('foundIn',{n:r.clues, s:r.clues===1?'':'s', num:r.secret+1, word:up(r.cards[r.secret])});
+    } else {
+      ui.msg=tr('theWordWas',{num:r.secret+1, word:up(r.cards[r.secret])});
+    }
+  } else if(r.winner===null){
+    var bonus=r.keeperBonusAwarded?tr('keeperAlso',{n:r.keeperBonusAwarded}):'';
+    ui.msg=tr('allOut',{num:r.secret+1, word:up(r.cards[r.secret]), bonus:bonus});
+  } else {
+    ui.msg=tr('foundIt',{name:names()[r.winner], num:r.secret+1, word:up(r.cards[r.secret])});
+  }
+  render();
+}
+
+function nextRound(){
+  if(G.roundNo>=G.totalRounds){ui.phase='gameEnd';render();return;}
+  beginRound();
+}
+
+/* ---------- rendering ---------- */
+function renderScores(final){
+  if(G.mode==='daily'){
+    var r=R();
+    return '<div class="scores"><div class="chip'+(r.status==='play'?' turn':'')+'"><div class="nm">'+tr('clues')+'</div><div class="pt">'+r.clues+'</div><div class="tag">'+tr('cluesTag')+'</div></div></div>';
+  }
+  var r=R(),h='<div class="scores">';
+  for(var i=0;i<G.n;i++){
+    var tag='';
+    if(!final){
+      if(i===r.keeper) tag=roleWord(i);
+      else if(r.out.indexOf(i)>=0) tag=tr('outRound');
+      else if(r.status==='play' && r.turn===i) tag=tr(i===0?'yourTurnTag':'theirTurn');
+    }
+    var cls='chip'+((!final && r.status==='play'&&r.turn===i&&i!==r.keeper)?' turn':'');
+    h+='<div class="'+cls+'"><div class="nm">'+esc(names()[i])+'</div><div class="pt">'+G.scores[i]+'</div><div class="tag">'+(tag||'&nbsp;')+'</div></div>';
+  }
+  return h+'</div>';
+}
+
+function cardTilt(i){ var t=[-1.6,-0.7,1.2,0.5,-1.1,1.8,-0.4,1.4,-1.8,0.8,-0.9,1.1]; return t[i%12]; }
+function dealDX(i){ return (1.5-(i%4))*28; }
+function cardBack(){ return '<span class="face back"><span class="emblem"><svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="16,3 19.4,12.5 29,13 21.5,19 24,28 16,23 8,28 10.5,19 3,13 12.6,12.5" fill="#e8d9a8"/></svg></span></span>'; }
+function wordIdx(i, word){
+  var ch=esc(up(word).charAt(0)), n=String(i+1);
+  return '<span class="idx tl"><span class="num">'+n+'</span><span class="ch">'+ch+'</span></span>'+
+         '<span class="idx br"><span class="num">'+n+'</span><span class="ch">'+ch+'</span></span>';
+}
+
+function renderWords(){
+  var r=R(),h='<div class="grid'+(ui.dealing?' dealing':'')+'">';
+  pendingFlip=[];
+  var humanTurn=ui.phase==='human', pick=ui.phase==='pick';
+  var prev=ui.prevAlive;
+  for(var i=0;i<r.cards.length;i++){
+    var alive=HW.isAlive(r,i), cls='wcard';
+    if(!alive){
+      if(prev && prev[i]) { pendingFlip.push(i); }
+      else cls+=' flipped';
+    }
+    if(r.wrong.indexOf(i)>=0) cls+=' wrongg';
+    if(r.secret===i && r.keeper===0 && r.status!=='done') cls+=' mine';
+    if(r.status==='done' && i===r.secret) cls+=' answer';
+    if(ui.sel&&ui.sel.type==='word'&&ui.sel.val===i) cls+=' sel';
+    var can=((humanTurn&&alive)||pick) && !ui.dealing;
+    var wd=up(r.cards[i]);
+    h+='<button class="'+cls+'" style="--tilt:'+cardTilt(i)+'deg;--d:'+i+';--dx:'+dealDX(i)+'px" data-i="'+i+'" '+(can?'data-act="word"':'')+'>'+
+      '<span class="wcard-inner"><span class="face front">'+wordIdx(i,r.cards[i])+'<span class="w">'+esc(wd)+'</span></span>'+cardBack()+'</span></button>';
+  }
+  h+='</div>';
+  if(ui.dealing) h='<div class="table">'+h+'</div>';
+  else h='<div class="table">'+h+'</div>';
+  var next={};
+  for(var j=0;j<r.cards.length;j++) next[j]=HW.isAlive(r,j);
+  ui.prevAlive=next;
+  return h;
+}
+
+function clueFace(c){
+  if(c.kind==='starts') return '<div class="tiny">'+tr('startsTiny')+'</div><div class="big">'+esc(up(c.letter))+'</div>';
+  if(c.kind==='double') return '<div class="tiny">'+tr('doubleTiny')+'</div><div class="big">AA</div>';
+  if(c.kind==='skip') return '<div class="tiny">'+tr('skip')+'</div>';
+  return '<div class="big">'+esc(up(c.letter))+'</div>';
+}
+function pcardClass(c){
+  var k=c.kind||c.type||'';
+  return 'pcard'+(k==='starts'?' starts':k==='double'?' double':k==='skip'?' skip':'');
+}
+function renderRows(){
+  var r=R();
+  function pile(list){
+    if(!list.length) return '<div class="sub">'+tr('noneYet')+'</div>';
+    return '<div class="played">'+list.map(function(c){return '<div class="'+pcardClass(c)+'">'+clueFace(c)+'</div>';}).join('')+'</div>';
+  }
+  var h='<div class="rows"><div class="row y"><h3>'+tr('yes')+'</h3>'+pile(r.yes)+'</div><div class="row n"><h3>'+tr('no')+'</h3>'+pile(r.no)+'</div></div>';
+  if(r.skips && r.skips.length){
+    h+='<div class="skips">'+tr('skipsPlayed')+' '+r.skips.map(function(){return '<div class="pcard skip"><div class="tiny">'+tr('skip')+'</div></div>';}).join('')+'</div>';
+  }
+  return h;
+}
+
+function rotFor(i,n){
+  if(n<=1) return 0;
+  return -16 + (32*(i/(n-1)));
+}
+function letterFace(c){
+  var idx, big, tiny;
+  if(c.type==='starts'){ idx='A_'; big='A_'; tiny=tr('startsWith'); }
+  else if(c.type==='double'){ idx='AA'; big='AA'; tiny=tr('doubleLetter'); }
+  else if(c.type==='skip'){ idx='»'; big='»'; tiny=tr('skip'); }
+  else { idx=esc(up(c.letter)); big=idx; tiny=''; }
+  return '<span class="idx tl">'+idx+'</span><span class="big">'+big+'</span>'+(tiny?'<span class="tiny">'+tiny+'</span>':'')+'<span class="idx br">'+idx+'</span>';
+}
+function isSelCard(c){
+  if(!ui.sel) return false;
+  if(ui.sel.type==='letter' && c.type==='letter' && ui.sel.val===c.letter && ui.sel.id===c.id) return true;
+  if(ui.sel.type==='starts' && c.type==='starts') return true;
+  if(ui.sel.type==='starts' && c.type==='letter' && ui.sel.letter===c.letter && ui.sel.letterId===c.id) return true;
+  if(ui.sel.type==='double' && c.type==='double') return true;
+  if(ui.sel.type==='skip' && c.type==='skip') return true;
+  return false;
+}
+function renderHand(){
+  if(ui.phase!=='human') return '';
+  var r=R(), hand=r.hands[0]||[];
+  var h='<div class="hand-dock"><div class="fan">';
+  hand.forEach(function(c,i){
+    var rot=rotFor(i,hand.length);
+    var cls='lcard'+(c.type!=='letter'?' special '+c.type:'')+(isSelCard(c)?' sel':'');
+    h+='<button class="'+cls+'" style="--rot:'+rot+'deg;z-index:'+(isSelCard(c)?10:i)+'" data-act="card" data-id="'+c.id+'">'+letterFace(c)+'</button>';
+  });
+  h+='</div>';
+  if(ui.sel){
+    h+='<div class="bar">';
+    var label=confirmLabel();
+    if(label) h+='<button class="btn" data-act="confirm">'+esc(label)+'</button>';
+    h+='<button class="btn alt" data-act="cancel">'+tr('cancel')+'</button></div>';
+  } else {
+    h+='<div class="sub center">'+tr('handHint')+'</div>';
+  }
+  return h+'</div>';
+}
+function confirmLabel(){
+  var s=ui.sel; if(!s) return '';
+  if(s.type==='letter') return tr('confirmHas',{letter:up(s.val)});
+  if(s.type==='starts' && s.letter) return tr('confirmStarts',{letter:up(s.letter)});
+  if(s.type==='starts') return '';
+  if(s.type==='double') return tr('confirmDouble');
+  if(s.type==='skip') return tr('confirmSkip');
+  if(s.type==='word') return tr('confirmGuess',{n:s.val+1, word:up(R().cards[s.val])});
+  return '';
+}
+
+function renderBottom(){
+  var r=R(),h='';
+  if(ui.phase==='answer' && ui.ask){
+    var a=ui.ask, q;
+    if(a.kind==='starts') q={yes:tr('ansStartsYes',{letter:up(a.letter)}), no:tr('ansStartsNo')};
+    else if(a.kind==='double') q={yes:tr('ansDoubleYes'), no:tr('ansDoubleNo')};
+    else q={yes:tr('ansHasYes',{letter:up(a.letter)}), no:tr('ansHasNo')};
+    h+='<div class="panel"><div class="center"><div class="bar" style="justify-content:center">'+
+      '<button class="btn yes" data-act="ans" data-v="1">'+esc(q.yes)+'</button>'+
+      '<button class="btn no" data-act="ans" data-v="0">'+esc(q.no)+'</button></div>'+
+      '<div class="sub" style="margin-top:8px">'+tr('ansHint')+'</div></div></div>';
+  }
+  if(ui.phase==='roundEnd'){
+    h+='<div class="panel">';
+    if(G.mode==='daily'){
+      var d=ui.daily||loadDaily();
+      var clueWord=R().clues===1?tr('clues').replace(/s$/i,'') : ''; // unused; use s suffix
+      h+='<div class="daily-stat">';
+      h+='<div class="chip"><div class="nm">'+tr('thisTime')+'</div><div class="pt">'+R().clues+'</div><div class="tag">'+tr('clues').toLowerCase()+(ui.practice?' · '+tr('practice'):'')+'</div></div>';
+      if(d.bestClues!=null) h+='<div class="chip"><div class="nm">'+tr('yourBest')+'</div><div class="pt">'+d.bestClues+'</div><div class="tag">'+tr('fewestClues')+'</div></div>';
+      if(d.streak) h+='<div class="chip"><div class="nm">'+tr('streak')+'</div><div class="pt">'+d.streak+'</div><div class="tag">'+(d.streak===1?tr('day'):tr('days'))+'</div></div>';
+      h+='</div>';
+    } else {
+      h+='<table class="res">';
+      for(var i=0;i<G.n;i++){
+        var dlt=ui.deltas?ui.deltas[i]:0;
+        h+='<tr><td>'+esc(names()[i])+(i===R().keeper?' ('+roleWord(i)+')':'')+'</td><td class="'+(dlt>0?'pos':dlt<0?'neg':'')+'">'+(dlt>0?'+':'')+tr('thisRound',{n:dlt})+'</td></tr>';
+      }
+      h+='</table>';
+    }
+    var nextLab = (G.mode==='daily'||G.roundNo>=G.totalRounds) ? (G.mode==='daily'?tr('playAgain'):tr('seeResult')) : tr('nextRound');
+    h+='<div class="bar"><button class="btn" data-act="next">'+nextLab+'</button></div></div>';
+  }
+  return h;
+}
+
+function renderGameEnd(){
+  var w=HW.winners(G), h='<div class="panel center"><h2 style="margin:4px 0">'+tr('gameOver')+'</h2>';
+  if(G.mode==='daily'){
+    h+='<p class="msg">'+esc(ui.msg)+'</p>';
+  } else {
+    var namelist=w.map(function(i){return names()[i];}).join(cfg.lang==='es'?' y ':' and ');
+    var win={}; w.forEach(function(i){win[i]=true;});
+    h+='<p class="msg">'+esc(tr(w.length>1?'tie':'winner',{name:namelist}))+'</p><table class="res">';
+    G.scores.map(function(s,i){return {s:s,i:i};}).sort(function(a,b){return b.s-a.s;}).forEach(function(o){
+      h+='<tr'+(win[o.i]?' class="win"':'')+'><td>'+esc(names()[o.i])+'</td><td>'+o.s+'</td></tr>';
+    });
+    h+='</table>';
+  }
+  h+=renderTwists();
+  h+='<div class="bar" style="justify-content:center"><button class="btn" data-act="again">'+tr('playAgain')+'</button><button class="btn alt" data-act="menu">'+tr('changeSettings')+'</button></div></div>';
+  return h;
+}
+
+function rulesSheet(){
+  var extra='';
+  if(cfg.mode==='daily'|| (G&&G.mode==='daily')) extra+='<li>'+tr('rulesDaily')+'</li>';
+  if(cfg.twists.specials) extra+='<li>'+tr('rulesSpecials')+'</li>';
+  if(cfg.twists.risky) extra+='<li>'+tr('rulesRisky')+'</li>';
+  if(cfg.twists.keeperBonus) extra+='<li>'+tr('rulesBonus')+'</li>';
+  return '<div class="overlay" data-act="closerules"><div class="sheet" data-stop="1"><h2>'+tr('howToPlay')+'</h2>'+
+  '<p>'+tr('rulesIntro')+'</p><ol>'+
+  '<li>'+tr('rules1')+'</li>'+
+  '<li>'+tr('rules2')+'</li>'+
+  '<li>'+tr('rules3')+'</li>'+
+  '<li>'+tr('rules4')+'</li>'+
+  '<li>'+tr('rules5')+'</li>'+
+  '<li>'+tr('rules6')+'</li>'+extra+'</ol>'+
+  '<div class="bar"><button class="btn" data-act="closerules">'+tr('gotIt')+'</button></div></div></div>';
+}
+
+function dailyBanner(){
+  var d=loadDaily(), today=HW.nyDate();
+  var h='<div class="daily-stat">';
+  h+='<div class="chip"><div class="nm">'+tr('today')+'</div><div class="pt" style="font-size:15px;padding-top:4px">'+esc(today)+'</div><div class="tag">'+tr('nyDate')+'</div></div>';
+  h+='<div class="chip"><div class="nm">'+tr('yourBest')+'</div><div class="pt">'+(d.bestClues!=null?d.bestClues:'—')+'</div><div class="tag">'+tr('fewestClues')+'</div></div>';
+  var st=(d.streak&&(d.streakDate===today||d.streakDate===prevDate(today))?d.streak:0);
+  h+='<div class="chip"><div class="nm">'+tr('streak')+'</div><div class="pt">'+st+'</div><div class="tag">'+(st===1?tr('day'):tr('days'))+'</div></div>';
+  h+='</div>';
+  if(d.lastDate===today && d.official) h+='<div class="sub">'+tr('alreadyToday',{n:d.lastClues, s:d.lastClues===1?'':'s'})+'</div>';
+  return h;
+}
+
+function langSwitch(){
+  return '<div class="lang-switch">'+
+    '<button class="btn alt'+(cfg.lang==='en'?' on':'')+'" data-act="lang" data-l="en">English</button>'+
+    '<button class="btn alt'+(cfg.lang==='es'?' on':'')+'" data-act="lang" data-l="es">Español</button>'+
+    '</div>';
+}
+
+function renderTwists(){
+  var items=[
+    ['specials','specialsTitle','specialsHelp'],
+    ['risky','riskyTitle','riskyHelp'],
+    ['keeperBonus','bonusTitle','bonusHelp']
+  ];
+  if(cfg.mode==='daily') items=items.filter(function(x){return x[0]==='specials';});
+  var h='<div class="twists"><h3>'+tr('twistsTitle')+'</h3><div class="sub">'+tr('twistsHelp')+'</div>';
+  items.forEach(function(it){
+    var on=!!cfg.twists[it[0]];
+    h+='<label class="switch'+(on?' on':'')+'" data-act="twist" data-k="'+it[0]+'"><input type="checkbox"'+(on?' checked':'')+'><span class="knob"></span><span class="lab"><b>'+tr(it[1])+'</b><span>'+tr(it[2])+'</span></span></label>';
+  });
+  return h+'</div>';
+}
+
+function renderSetup(){
+  var daily=cfg.mode==='daily';
+  var h='<div class="panel setup">'+langSwitch()+'<p style="margin-top:0">'+tr('intro')+(daily?tr('introDaily'):'')+'.</p>';
+  h+='<div class="sub">'+tr('howPlay')+'</div>';
+  [['all','modeAll'],['guess','modeGuess'],['daily','modeDaily']].forEach(function(opt){
+    h+='<label class="opt'+(cfg.mode===opt[0]?' on':'')+'" data-act="mode" data-m="'+opt[0]+'"><input type="radio" name="m"'+(cfg.mode===opt[0]?' checked':'')+'>'+tr(opt[1])+'</label>';
+  });
+  if(!daily){
+    h+='<div class="sub">'+tr('nPlayers')+'</div><div class="num-btns" style="margin:6px 0 10px">'+
+      [2,3,4].map(function(n){return '<button class="btn alt'+(cfg.players===n?' on':'')+'" data-act="np" data-n="'+n+'">'+n+'</button>';}).join('')+'</div>';
+  } else {
+    h+=dailyBanner();
+  }
+  h+=renderTwists()+'<div class="bar"><button class="btn" data-act="start">'+tr('start')+'</button></div></div>';
+  return h;
+}
+
+
+function render(){
+  document.documentElement.lang=cfg.lang==='es'?'es':'en'; document.title='Palabra Oculta · PuzzleHoy';
+  var h='<div class="top"><div><a class="site-back" href="../">← PuzzleHoy</a><h1>'+tr('title')+'</h1></div><button class="btn alt small" data-act="rules">'+tr('howToPlay')+'</button></div>';
+  if(!G){
+    h+=renderSetup();
+  } else if(ui.phase==='gameEnd'){
+    h+=renderScores(true)+renderGameEnd();
+  } else {
+    var r=R();
+    if(G.mode==='daily') h+='<div class="sub" style="margin-bottom:6px">'+tr('dailyLine',{date:G.dailyDate})+(ui.practice?' · '+tr('practice'):'')+'</div>';
+    else h+='<div class="sub" style="margin-bottom:6px">'+tr('roundLine',{a:G.roundNo,b:G.totalRounds,role:roleWord(r.keeper),name:names()[r.keeper]})+'</div>';
+    h+=renderScores();
+    if(r.keeper===0&&r.secret!==null&&r.status!=='done') h+='<div class="keep"><div class="secret-mini" aria-hidden="true">'+cardBack()+'<span class="secret-lab">'+esc(tr('secretTag'))+'</span></div><div class="keep-txt">'+tr('yourSecret',{n:r.secret+1, word:up(r.cards[r.secret])})+'</div></div>';
+    h+='<div class="panel" style="margin-top:10px"><div class="msg">'+esc(ui.msg)+'</div>';
+    h+='</div>';
+    h+='<div class="play-area'+(ui.phase==='human'?' has-hand':'')+'">'+renderRows()+renderWords()+'</div>'+renderBottom()+renderHand();
+  }
+  if(showRules) h+=rulesSheet();
+  app.innerHTML=h;
+  if(pendingFlip.length){
+    var ids=pendingFlip.slice();
+    pendingFlip=[];
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        ids.forEach(function(i){
+          var el=app.querySelector('.wcard[data-i="'+i+'"]');
+          if(el) el.classList.add('flipped');
+        });
+      });
+    });
+  }
+}
+
+app.addEventListener('click',function(e){
+  var t=e.target.closest?e.target.closest('[data-act]'):null;
+  if(!t) return;
+  if(t.classList.contains('overlay')&&e.target!==t) return;
+  var a=t.getAttribute('data-act');
+  if(a==='rules'){showRules=true;return render();}
+  if(a==='closerules'){showRules=false;return render();}
+  if(a==='np'){cfg.players=+t.getAttribute('data-n');saveCfg();return render();}
+  if(a==='mode'){cfg.mode=t.getAttribute('data-m');saveCfg();return render();}
+  if(a==='lang'){ cfg.lang=t.getAttribute('data-l'); saveCfg(); if(G){clearTimeout(timer);G=null;} return render(); }
+  if(a==='twist'){
+    e.preventDefault();
+    var k=t.getAttribute('data-k');
+    cfg.twists[k]=!cfg.twists[k];
+    saveCfg();
+    return render();
+  }
+  if(a==='start'||a==='again'){return newGame();}
+  if(a==='menu'){clearTimeout(timer);G=null;return render();}
+  if(a==='next'){
+    if(G.mode==='daily'){ui.phase='gameEnd';return render();}
+    return nextRound();
+  }
+  if(ui.dealing && (a==='word'||a==='card'||a==='confirm'||a==='ans')) return;
+  if(a==='word'){
+    var i=+t.getAttribute('data-i');
+    if(ui.phase==='pick'){
+      HW.setSecret(R(),i);
+      ui.msg=tr('secretChosen');
+      return startTurn();
+    }
+    if(ui.phase==='human'){ui.sel={type:'word',val:i};return render();}
+  }
+  if(a==='card'&&ui.phase==='human'){
+    var id=+t.getAttribute('data-id');
+    var card=(R().hands[0]||[]).filter(function(c){return c.id===id;})[0];
+    if(!card) return;
+    if(card.type==='letter'){
+      if(ui.sel && ui.sel.type==='starts' && !ui.sel.letter){
+        ui.sel.letter=card.letter; ui.sel.letterId=card.id;
+        return render();
+      }
+      ui.sel={type:'letter',val:card.letter,id:card.id};
+      return render();
+    }
+    if(card.type==='starts'){ ui.sel={type:'starts'}; ui.msg=tr('pickStartsLetter'); return render(); }
+    if(card.type==='double'){ ui.sel={type:'double'}; return render(); }
+    if(card.type==='skip'){ ui.sel={type:'skip'}; return render(); }
+  }
+  if(a==='cancel'){ui.sel=null; if(ui.phase==='human') ui.msg=G.mode==='daily'?tr('yourTurnDaily'):tr('yourTurn'); return render();}
+  if(a==='confirm'&&ui.phase==='human'&&ui.sel){
+    var s=ui.sel;
+    if(s.type==='letter'){
+      var ans=HW.askLetter(G,0,s.val);
+      logAsk(0,'has',s.val,ans.answer);
+      ui.msg=tr(ans.answer?'askedHasYes':'askedHasNo',{letter:up(s.val)});
+      ui.sel=null;
+      if(R().status==='done') return endRound();
+      ui.phase='bot'; render(); return later(startTurn,800);
+    }
+    if(s.type==='starts' && s.letter){
+      var ans2=HW.askStarts(G,0,s.letter);
+      logAsk(0,'starts',s.letter,ans2.answer);
+      ui.msg=tr(ans2.answer?'askedStartsYes':'askedStartsNo',{letter:up(s.letter)});
+      ui.sel=null; ui.phase='bot'; render(); return later(startTurn,800);
+    }
+    if(s.type==='double'){
+      var ans3=HW.askDouble(G,0);
+      logAsk(0,'double',null,ans3.answer);
+      ui.msg=tr(ans3.answer?'askedDoubleYes':'askedDoubleNo');
+      ui.sel=null; ui.phase='bot'; render(); return later(startTurn,800);
+    }
+    if(s.type==='skip'){
+      HW.playSkip(G,0);
+      say(tr('youPlayedSkip')); ui.msg=tr('youPlayedSkip');
+      ui.sel=null; ui.phase='bot'; render(); return later(startTurn,800);
+    }
+    if(s.type==='word'){ var idx=s.val; ui.sel=null; doGuess(0,idx); return; }
+  }
+  if(a==='ans'&&ui.phase==='answer'&&ui.ask){
+    var said=t.getAttribute('data-v')==='1', k=ui.ask, truth;
+    if(k.kind==='starts') truth=HW.truthfulStarts(R(),k.letter);
+    else if(k.kind==='double') truth=HW.truthfulDouble(R());
+    else truth=HW.truthfulHas(R(),k.letter);
+    if(said!==truth){ ui.msg=tr('notQuite'); return render(); }
+    if(k.kind==='starts') HW.askStarts(G,k.p,k.letter,said);
+    else if(k.kind==='double') HW.askDouble(G,k.p,said);
+    else HW.askLetter(G,k.p,k.letter,said);
+    logAsk(k.p,k.kind,k.letter,said);
+    ui.ask=null; return afterMove();
+  }
+});
+
+render();
+})();
+</script>
+</body>
+</html>
