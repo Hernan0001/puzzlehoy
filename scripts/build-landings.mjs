@@ -417,12 +417,30 @@ function gameList(lang) {
   return `<ul class="seo-games">${GAMES[lang].map(([label, href]) => `<li><a href="${href}">${esc(label)}</a></li>`).join("")}</ul>`;
 }
 
+function sisterHref() {
+  return "https://tidnib.com/";
+}
+
+function sisterLabel() {
+  return "Tidnib Word Runner";
+}
+
+function moreGames(lang) {
+  if (lang === "es") {
+    return `<h2>Más juegos</h2>
+        <p class="intro sister-games"><a href="${sisterHref()}">${sisterLabel()}</a> es un juego gratis de ortografía y palabras, en el navegador.</p>`;
+  }
+  return `<h2>More games</h2>
+        <p class="intro sister-games"><a href="${sisterHref()}">${sisterLabel()}</a> is a free spelling and word arcade game in your browser.</p>`;
+}
+
 function aboutBody(lang) {
   if (lang === "es") {
     return `<p class="intro">Cada día, a medianoche en Nueva York, hay un puzzle nuevo de cada juego. Es el mismo para todas las personas que juegan ese día.</p>
         <p class="intro">No hace falta una cuenta. No hay anuncios. Lo que avanzas se guarda en este navegador. Si borras los datos del sitio, o si abres PuzzleHoy en otro navegador, ese progreso no te acompaña.</p>
         <h2>Los juegos</h2>
         ${gameList("es")}
+        ${moreGames("es")}
         <h2>Privacidad</h2>
         <p class="intro">La página de los puzzles carga GoatCounter para contar las visitas. El conteo es anónimo y no usa cookies. No guarda tu nombre. Cuando empiezas o terminas un puzzle, también se puede contar ese momento, de la misma forma anónima.</p>`;
   }
@@ -430,6 +448,7 @@ function aboutBody(lang) {
         <p class="intro">You do not need an account. There are no ads. What you finish is saved in this browser. If you clear the site data, or if you open PuzzleHoy in another browser, that progress does not come with you.</p>
         <h2>The games</h2>
         ${gameList("en")}
+        ${moreGames("en")}
         <h2>Privacy</h2>
         <p class="intro">The puzzle page loads GoatCounter to count visits. The count is anonymous and does not use cookies. It does not store your name. Starting or finishing a puzzle can be counted in the same anonymous way.</p>`;
 }
@@ -447,6 +466,7 @@ function body(page, lang) {
     main = `<p class="intro">${esc(copy.intro)}</p>
         <h2>${lang === "en" ? "The games" : "Los juegos"}</h2>
         ${gameList(lang)}
+        ${moreGames(lang)}
         <p class="play-row"><a class="btn primary" href="/?lang=${lang}">${lang === "en" ? "Play today's puzzles" : "Abrir los puzzles de hoy"}</a></p>`;
   } else {
     main = `<p class="intro">${esc(copy.intro)}</p>
@@ -475,7 +495,7 @@ function body(page, lang) {
       ${back}
       ${main}
     </main>
-    <p class="footer" id="seo-footer-links"><a href="${page.id === "about" ? homeHref(lang) : aboutHref(lang)}">${page.id === "about" ? (lang === "es" ? "Inicio" : "Home") : aboutLabel(lang)}</a></p>
+    <p class="footer" id="seo-footer-links"><a href="${page.id === "about" ? homeHref(lang) : aboutHref(lang)}">${page.id === "about" ? (lang === "es" ? "Inicio" : "Home") : aboutLabel(lang)}</a> · <a href="${sisterHref()}">${sisterLabel()}</a></p>
   </div>
 </body>
 </html>
