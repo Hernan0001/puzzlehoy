@@ -1,4 +1,4 @@
-const CACHE = "puzzlehoy-shell-v2";
+const CACHE = "puzzlehoy-shell-v3";
 
 const PRECACHE = [
   "./",

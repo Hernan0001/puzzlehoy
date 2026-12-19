@@ -17,6 +17,8 @@ const COPY = {
     ],
     about: ["Acerca de", "/acerca/"],
     other: ["English", "/en/", "en"],
+    moreLead: "Más juegos: ",
+    sister: ["Tidnib Word Runner", "https://tidnib.com/"],
   },
   en: {
     lead: "Each day there is a new puzzle for every game, and it is the same one for everyone. It is built in your browser, with no accounts and no ads.",
@@ -31,6 +33,8 @@ const COPY = {
     ],
     about: ["About", "/en/about/"],
     other: ["Español", "/", "es"],
+    moreLead: "More games: ",
+    sister: ["Tidnib Word Runner", "https://tidnib.com/"],
   },
 };
 
@@ -86,7 +90,10 @@ function render() {
     nav.className = "seo-links";
     nav.setAttribute("aria-label", copy.linksLabel);
     for (const [label, href] of copy.links) nav.append(anchor(label, href));
-    intro.append(text, nav);
+    const more = document.createElement("p");
+    more.className = "rule-line sister-games";
+    more.append(document.createTextNode(copy.moreLead), anchor(copy.sister[0], copy.sister[1]));
+    intro.append(text, nav, more);
   }
   const row = ensureFooter();
   if (row) {
@@ -95,6 +102,8 @@ function render() {
       anchor(copy.about[0], copy.about[1]),
       document.createTextNode(" · "),
       anchor(copy.other[0], copy.other[1], copy.other[2]),
+      document.createTextNode(" · "),
+      anchor(copy.sister[0], copy.sister[1]),
     );
   }
 }

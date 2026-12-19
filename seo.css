@@ -40,6 +40,7 @@
 .seo-page .seo-games a,
 .seo-page .back a,
 .seo-page .footer a,
+.seo-page .sister-games a,
 #seo-intro a,
 #seo-footer-links a {
   color: var(--ink);
@@ -88,6 +89,7 @@
 .seo-page .seo-games a,
 .seo-page .footer a,
 .seo-page .back a,
+.seo-page .sister-games a,
 #seo-footer-links a {
   display: inline-flex;
   align-items: center;
@@ -113,4 +115,14 @@
 
 #seo-footer-links a + a {
   margin-left: 0;
+}
+
+.sister-games {
+  margin: 4px 0 12px;
+}
+
+.sister-games a {
+  color: var(--ink);
+  font-weight: 600;
+  text-underline-offset: 3px;
 }
